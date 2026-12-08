@@ -12,6 +12,8 @@ export {
   type PartArgs,
   type PartComponent,
   type PartComponents,
+  type PartForKey,
+  type PartSignature,
   type PartOf,
 } from './components/message-parts.gts';
 

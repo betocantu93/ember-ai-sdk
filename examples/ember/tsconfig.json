@@ -1,0 +1,9 @@
+{
+  "extends": "@ember/app-tsconfig",
+  "include": ["app/**/*", "server/**/*", "types/**/*"],
+  "compilerOptions": {
+    "rootDir": ".",
+    "allowImportingTsExtensions": true,
+    "types": ["ember-source/types", "vite/client", "@embroider/core/virtual", "@glint/ember-tsc/types"]
+  }
+}

@@ -24,6 +24,31 @@ export type PartComponent<UI_MESSAGE extends UIMessage, PART = PartOf<UI_MESSAGE
 type ToolPartOf<UI_MESSAGE extends UIMessage> = Extract<PartOf<UI_MESSAGE>, { type: `tool-${string}` }>;
 type DataPartOf<UI_MESSAGE extends UIMessage> = Extract<PartOf<UI_MESSAGE>, { type: `data-${string}` }>;
 
+/** The part a `PartComponents` key renders: a part type, or the `tool` / `data` / `default` fallbacks. */
+export type PartForKey<UI_MESSAGE extends UIMessage, KEY extends string> = KEY extends 'tool'
+  ? ToolPartOf<UI_MESSAGE>
+  : KEY extends 'data'
+    ? DataPartOf<UI_MESSAGE>
+    : KEY extends 'default'
+      ? PartOf<UI_MESSAGE>
+      : Extract<PartOf<UI_MESSAGE>, { type: KEY }>;
+
+/**
+ * The signature of a component that renders one part type, for template-only components:
+ *
+ * ```gts
+ * const WeatherCard: TOC<PartSignature<MyMessage, 'tool-getWeather'>> = <template>
+ *   {{@part.input.city}}
+ * </template>;
+ * ```
+ */
+export interface PartSignature<
+  UI_MESSAGE extends UIMessage = UIMessage,
+  KEY extends PartOf<UI_MESSAGE>['type'] | 'tool' | 'data' | 'default' = 'default',
+> {
+  Args: PartArgs<UI_MESSAGE, PartForKey<UI_MESSAGE, KEY>>;
+}
+
 /**
  * Components to render message parts with, keyed by part `type`:
  * `text`, `reasoning`, `file`, `source-url`, `source-document`, `step-start`, `dynamic-tool`,
