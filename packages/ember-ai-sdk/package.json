@@ -1,6 +1,6 @@
 {
   "name": "ember-ai-sdk",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "The AI SDK UI layer for Ember: Chat, Completion and StructuredObject with granular tracked state, and components for rendering message parts (generative UI). Built on the `ai` package.",
   "keywords": [
     "ember-addon",
