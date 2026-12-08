@@ -3,7 +3,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { click, fillIn, find } from '@ember/test-helpers';
 import { createTestServer, setupTestServer, TestResponseController } from '../helpers/test-server.ts';
-import { any, assertMatches, check, waitFor } from '../helpers/expect.ts';
+import { any, assertMatches, check, matches, plain, waitFor } from '../helpers/expect.ts';
 import { formatChunk, setupTestComponent, testId, textOf, upload } from '../helpers/chat-ui-helpers.ts';
 import TestChatAppendAttachmentsComponent from './components/test-chat-append-attachments-component.gts';
 import TestChatAttachmentsComponent from './components/test-chat-attachments-component.gts';
@@ -28,6 +28,11 @@ async function findByTestId(id: string): Promise<Element> {
 /** `JSON.parse(screen.getByTestId(id).textContent ?? '')` */
 function parseTestId(id: string): unknown {
   return JSON.parse(textOf(id) ?? '');
+}
+
+/** `expect(actual).toStrictEqual(expected)` inside `waitFor` */
+function assertMatchesOrThrow(actual: unknown, expected: unknown): void {
+  check(matches(actual, expected), `${JSON.stringify(plain(actual))} does not match`);
 }
 
 /** `expect(screen.getByTestId(id)).toHaveTextContent(text)` (substring match on normalized text) */

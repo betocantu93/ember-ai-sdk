@@ -1,12 +1,16 @@
 import { tracked } from '@glimmer/tracking';
 
 export class CompletionStore {
+  /** Whether an instance already set the initial completion (later instances with the id keep the value). */
+  initialized = false;
   @tracked completion = '';
   @tracked loading = false;
   @tracked error: Error | undefined = undefined;
 }
 
 export class StructuredObjectStore<RESULT = unknown> {
+  /** Whether an instance already set the initial value (later instances with the id keep the value). */
+  initialized = false;
   @tracked object: RESULT | undefined = undefined;
   @tracked loading = false;
   @tracked error: Error | undefined = undefined;

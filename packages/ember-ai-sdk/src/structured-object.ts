@@ -125,7 +125,10 @@ export class StructuredObject<
     this.#store = (options.context ?? createAIContext()).objects.get(
       this.#id,
     ) as StructuredObjectStore<DeepPartial<RESULT>>;
-    this.#store.object = options.initialValue;
+    if (!this.#store.initialized) {
+      this.#store.initialized = true;
+      this.#store.object = options.initialValue;
+    }
   }
 
   /**
@@ -146,23 +149,37 @@ export class StructuredObject<
    * Calls the API with the provided input as JSON body.
    */
   submit = async (input: INPUT) => {
+    // the controller exists before anything else, so a stop() triggered by any state change
+    // below (or right after this call) aborts this submission (as in @ai-sdk/vue)
+    const currentAbortController = new AbortController();
+    this.#abortController = currentAbortController;
+
     try {
       this.#clearObject();
+      await Promise.resolve();
+
+      if (currentAbortController.signal.aborted) {
+        return;
+      }
 
       this.#store.loading = true;
 
-      const abortController = new AbortController();
-      this.#abortController = abortController;
+      if (currentAbortController.signal.aborted) {
+        if (this.#abortController === undefined) {
+          this.#store.loading = false;
+        }
+        return;
+      }
 
       const actualFetch = this.#options.fetch ?? fetch;
       const response = await actualFetch(this.#options.api, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
+          'content-type': 'application/json',
           ...normalizeHeaders(this.#options.headers),
         },
         credentials: this.#options.credentials,
-        signal: abortController.signal,
+        signal: currentAbortController.signal,
         body: JSON.stringify(input),
       });
 
@@ -180,7 +197,7 @@ export class StructuredObject<
       await response.body.pipeThrough(new TextDecoderStream()).pipeTo(
         new WritableStream<string>({
           write: async (chunk) => {
-            if (abortController?.signal.aborted) {
+            if (currentAbortController.signal.aborted) {
               throw new DOMException('Stream aborted', 'AbortError');
             }
             accumulatedText += chunk;
@@ -196,8 +213,11 @@ export class StructuredObject<
           },
 
           close: async () => {
-            this.#store.loading = false;
-            this.#abortController = undefined;
+            // an older stream closing must not clear a newer submission's state
+            if (this.#abortController === currentAbortController) {
+              this.#abortController = undefined;
+              this.#store.loading = false;
+            }
 
             if (this.#options.onFinish != null) {
               const validationResult = await safeValidateTypes({

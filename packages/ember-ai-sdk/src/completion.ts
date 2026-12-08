@@ -36,7 +36,12 @@ export class Completion<BODY extends object = object> {
     this.#id = options.id ?? generateId();
     this.#streamProtocol = options.streamProtocol ?? 'data';
     this.#store = (options.context ?? createAIContext()).completions.get(this.#id);
-    this.#store.completion = options.initialCompletion ?? '';
+    // like React (SWR) and Vue: the first instance with an id sets the initial completion,
+    // later ones read the shared value (writing it here would also update state during render)
+    if (!this.#store.initialized) {
+      this.#store.initialized = true;
+      this.#store.completion = options.initialCompletion ?? '';
+    }
     this.input = options.initialInput ?? '';
   }
 
@@ -52,6 +57,11 @@ export class Completion<BODY extends object = object> {
   set completion(value: string) {
     this.#store.completion = value;
   }
+
+  /** Update the completion state (`setCompletion` of React's and Vue's `useCompletion`). */
+  setCompletion = (completion: string) => {
+    this.completion = completion;
+  };
 
   /** The error object of the API request */
   get error(): Error | undefined {

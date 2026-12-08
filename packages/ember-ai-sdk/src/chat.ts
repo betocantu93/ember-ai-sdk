@@ -46,7 +46,7 @@ export class EmberChatState<
   #active = true;
 
   /** The reactive view of the messages, read by `chat.messages`. */
-  @tracked published: UI_MESSAGE[] = trackedArray<UI_MESSAGE>();
+  @tracked published: UI_MESSAGE[];
   @tracked private _status: ChatStatus = 'ready';
   @tracked error: Error | undefined = undefined;
   @tracked experimental_queuedMessages: UI_MESSAGE[] = [];
@@ -57,7 +57,10 @@ export class EmberChatState<
       throttleWaitMs != null && Number.isFinite(throttleWaitMs) && throttleWaitMs > 0
         ? throttleWaitMs
         : undefined;
-    this.#publish();
+    // built directly (not through #publish, which reads then writes tracked state) so a Chat can
+    // be created during render, e.g. in a getter
+    this.published = trackedArray(this.#messages.map((message) => toReactiveMessage(message)));
+    this.#sources = [...this.#messages];
   }
 
   get status(): ChatStatus {
