@@ -6,7 +6,7 @@ Port of [`ai-e2e-next/app/chat/tool-approval`](https://github.com/vercel/ai/tree
 
 <EmberDemo name="tool-approval" height="360px" />
 
-**Try it:** Ask "What is the weather in Berlin?" and approve or deny; try "weather in San Francisco and New York".
+**Try it:** Click a suggestion: San Francisco is approved automatically, New York denied by policy, other cities ask you.
 
 ## Component
 

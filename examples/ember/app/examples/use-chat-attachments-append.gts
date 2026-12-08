@@ -5,6 +5,11 @@ import { on } from '@ember/modifier';
 import { useChat } from 'ember-ai-sdk';
 import { convertFileListToFileUIParts } from 'ai';
 import { filesOf, nuxtChatTransport, textOf } from './nuxt-shared.ts';
+import Suggestions from '../components/suggestions.gts';
+import { SAMPLE_IMAGES } from '../components/sample-images.ts';
+
+// prompts to click instead of typing: the first one attaches two bundled sample images
+const SUGGESTIONS = ['Describe these sample images', 'Hello without images'];
 
 export default class UseChatAttachmentsAppendExample extends Component {
   chat = useChat(this, { transport: nuxtChatTransport() });
@@ -46,6 +51,12 @@ export default class UseChatAttachmentsAppendExample extends Component {
     this.input = (e.target as HTMLInputElement).value;
   };
 
+  /** A suggestion chip: sends the prompt (with the sample images for the first one) like the form does. */
+  pick = (text: string) => {
+    const files = text === SUGGESTIONS[0] ? SAMPLE_IMAGES : [];
+    void this.chat.sendMessage({ role: 'user', parts: [...files, { type: 'text', text }] });
+  };
+
   <template>
     <div class="ai-example">
       {{#each this.chat.messages key="id" as |message|}}
@@ -65,6 +76,7 @@ export default class UseChatAttachmentsAppendExample extends Component {
         </div>
       {{/each}}
 
+      <Suggestions @prompts={{SUGGESTIONS}} @onPick={{this.pick}} @disabled={{not (eq this.chat.status "ready")}} />
       <form class="composer" {{on "submit" this.submit}}>
         <div class="row">
           {{#each this.filesWithUrl key="file.name" as |file|}}

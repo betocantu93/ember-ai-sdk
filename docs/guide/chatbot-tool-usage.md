@@ -40,7 +40,7 @@ This example uses three tools:
 
 <EmberDemo name="use-chat-tools" height="360px" />
 
-Ask "What is the weather in Berlin?" (a server tool), or "Where am I?" (a confirmation, then a client tool).
+Click "What is the weather in Berlin?" (a server tool), or "Where am I?" (a confirmation, then a client tool).
 
 ### API route
 

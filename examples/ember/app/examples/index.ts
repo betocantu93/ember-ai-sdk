@@ -1,6 +1,6 @@
 /**
- * The examples, in the order of the parity table in DESIGN.md. `route` is the Ember route name,
- * `upstream` the example it ports.
+ * The examples: the generative UI showcase first, then the ports in the order of the parity table in
+ * DESIGN.md. `route` is the Ember route name, `upstream` the example it ports (or why it has none).
  */
 export interface ExampleInfo {
   route: string;
@@ -10,6 +10,7 @@ export interface ExampleInfo {
 }
 
 export const EXAMPLES: ExampleInfo[] = [
+  { route: 'generative-ui', path: '/generative-ui', title: 'Generative UI showcase', upstream: 'none: an Ember original' },
   { route: 'chat', path: '/chat', title: 'Chat with tools', upstream: 'sveltekit-openai/src/routes/chat' },
   { route: 'chat-id', path: '/chat/:id', title: 'Chat by id', upstream: 'sveltekit-openai/src/routes/chat/[id]' },
   { route: 'nuxt-chat', path: '/nuxt-chat', title: 'Chat (nuxt)', upstream: 'nuxt-openai/pages/index.vue' },

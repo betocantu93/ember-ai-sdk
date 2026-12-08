@@ -6,7 +6,7 @@ Port of [`sveltekit-openai/src/routes/chat/[id]`](https://github.com/vercel/ai/t
 
 <EmberDemo name="chat-id" height="360px" />
 
-**Try it:** Ask "What is the weather in Paris?".
+**Try it:** Click a suggestion, or type your own.
 
 The demo wraps the example component the way the examples app's route does: [`docs/demos/chat-id.gts`](https://github.com/betocantu93/ember-ai-sdk/blob/main/docs/demos/chat-id.gts).
 

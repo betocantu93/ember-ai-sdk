@@ -6,7 +6,7 @@ Port of [`ai-e2e-next/app/chat/dynamic-tools`](https://github.com/vercel/ai/tree
 
 <EmberDemo name="dynamic-tools" height="340px" />
 
-**Try it:** Ask "What is the weather in Berlin?" (it fails the first times, as upstream) or "Where am I?" (a dynamic tool).
+**Try it:** Click a suggestion, or type your own. The weather tool fails the first times, as upstream.
 
 ## Component
 

@@ -12,6 +12,12 @@ import { z } from 'zod';
 import { MessageParts, useChat, type PartComponents, type PartSignature } from 'ember-ai-sdk';
 import ChatInput from '../components/chat-input.gts';
 
+// prompts to click instead of typing (the mock model answers these)
+const SUGGESTIONS = [
+  'What is the weather in Berlin?',
+  'What is the weather in Tokyo?',
+];
+
 const dataPartSchemas = {
   weather: z.object({
     city: z.string(),
@@ -98,7 +104,7 @@ export default class DataUIPartsExample extends Component {
         </div>
       {{/if}}
 
-      <ChatInput @status={{this.chat.status}} @onSubmit={{this.send}} />
+      <ChatInput @status={{this.chat.status}} @onSubmit={{this.send}} @suggestions={{SUGGESTIONS}} />
     </div>
   </template>
 }

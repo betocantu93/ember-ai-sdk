@@ -67,6 +67,7 @@ export default defineConfig({
           text: 'Examples',
           items: [
             { text: 'Overview', link: '/examples/' },
+            { text: 'Generative UI showcase', link: '/examples/generative-ui' },
             { text: 'Chat with tools', link: '/examples/chat' },
             { text: 'Chat by id', link: '/examples/chat-id' },
             { text: 'Chat (Nuxt)', link: '/examples/nuxt-chat' },

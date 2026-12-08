@@ -40,5 +40,5 @@ onBeforeUnmount(() => {
 
 <template>
   <div v-if="error" class="ember-demo__error">{{ error }}</div>
-  <div v-else ref="el" class="ember-demo__canvas" :data-demo="name"></div>
+  <div v-else ref="el" class="ember-demo__canvas ai-demo" :data-demo="name"></div>
 </template>

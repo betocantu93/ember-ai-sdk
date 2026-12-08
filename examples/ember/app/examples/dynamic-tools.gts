@@ -6,6 +6,12 @@ import { MessageParts, useChat, type PartComponents, type PartSignature } from '
 import ChatInput from '../components/chat-input.gts';
 import type { ToolsMessage } from '#server/routes/dynamic-tools.ts';
 
+// prompts to click instead of typing (the mock model answers these)
+const SUGGESTIONS = [
+  'Where am I?',
+  'What is the weather in Berlin?',
+];
+
 const json = (value: unknown) => JSON.stringify(value, null, 2);
 const isOneOf = (state: string, ...states: string[]) => states.includes(state);
 
@@ -64,7 +70,7 @@ export default class DynamicToolsExample extends Component {
         </div>
       {{/each}}
 
-      <ChatInput @status={{this.chat.status}} @onSubmit={{this.send}} />
+      <ChatInput @status={{this.chat.status}} @onSubmit={{this.send}} @suggestions={{SUGGESTIONS}} />
     </div>
   </template>
 }

@@ -6,7 +6,7 @@ Port of [`ai-e2e-next/app/chat/resume`](https://github.com/vercel/ai/tree/main/e
 
 <EmberDemo name="resume" height="400px" />
 
-**Try it:** Send a message, then open another docs page and come back while it streams: the demo mounts again and resumes the stream.
+**Try it:** Click a suggestion, then open another docs page and come back while it streams: the demo resumes the stream.
 
 The demo wraps the example component the way the examples app's route does: [`docs/demos/resume.gts`](https://github.com/betocantu93/ember-ai-sdk/blob/main/docs/demos/resume.gts).
 

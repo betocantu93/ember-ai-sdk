@@ -4,7 +4,7 @@ const base = import.meta.env.BASE_URL;
 const listed = EXAMPLES.filter((example) => !example.path.includes(':'));
 
 <template>
-  <div class="layout">
+  <div class="layout ai-demo ai-app">
     <nav class="sidebar">
       <a href={{base}} class="brand">ember-ai-sdk examples</a>
       <ul>

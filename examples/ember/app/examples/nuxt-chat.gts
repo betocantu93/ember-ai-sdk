@@ -5,6 +5,10 @@ import { on } from '@ember/modifier';
 import { fn } from '@ember/helper';
 import { useChat } from 'ember-ai-sdk';
 import { nuxtChatTransport, textOf } from './nuxt-shared.ts';
+import Suggestions from '../components/suggestions.gts';
+
+// prompts to click instead of typing (the mock model answers these)
+const SUGGESTIONS = ['Hi! What can you do?', 'Tell me something interesting'];
 
 export default class NuxtChatExample extends Component {
   chat = useChat(this, { transport: nuxtChatTransport() });
@@ -27,6 +31,13 @@ export default class NuxtChatExample extends Component {
   updateInput = (e: Event) => {
     this.input = (e.target as HTMLInputElement).value;
   };
+
+  get suggestionsDisabled() {
+    return this.chat.status !== 'ready';
+  }
+
+  /** A suggestion chip: sends the prompt like the form does. */
+  pick = (text: string) => void this.chat.sendMessage({ text });
 
   <template>
     <div class="ai-example">
@@ -53,6 +64,7 @@ export default class NuxtChatExample extends Component {
         </div>
       {{/if}}
 
+      <Suggestions @prompts={{SUGGESTIONS}} @onPick={{this.pick}} @disabled={{this.suggestionsDisabled}} />
       <form {{on "submit" this.handleSubmit}}>
         <input
           value={{this.input}}

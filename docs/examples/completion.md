@@ -6,7 +6,7 @@ Port of [`sveltekit-openai/src/routes/completion`](https://github.com/vercel/ai/
 
 <EmberDemo name="completion" height="200px" />
 
-**Try it:** Type "The quick brown" and wait; press Tab to accept the suggestion.
+**Try it:** Click a suggestion, or start typing; press Tab to accept the completion.
 
 ## Component
 

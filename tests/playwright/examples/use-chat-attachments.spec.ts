@@ -28,3 +28,15 @@ test('use-chat-attachments: sends images with the message', async ({ page }) => 
     'assistant: I received 2 files: cat.png (image/png), dog.png (image/png). You wrote: "what is in these pictures?".',
   );
 });
+
+test('use-chat-attachments: a suggestion chip sends the bundled sample images', async ({ page }) => {
+  await page.goto('/use-chat-attachments');
+  await page.getByTestId('try-prompt').filter({ hasText: 'Describe these sample images' }).click();
+  const user = page.getByTestId('message-user');
+  await expect(user).toContainText('user: Describe these sample images');
+  await expect(user.locator('img.thumb')).toHaveCount(2);
+  await expect(user.locator('img.thumb').first()).toHaveAttribute('src', /^data:image\/svg\+xml;base64,/);
+  await expect(page.getByTestId('message-assistant')).toContainText(
+    'I received 2 files: sunset.svg (image/svg+xml), mountains.svg (image/svg+xml).',
+  );
+});

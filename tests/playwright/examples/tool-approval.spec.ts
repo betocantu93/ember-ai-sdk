@@ -66,3 +66,11 @@ test('tool-approval: mixes automatic and user approvals in one answer', async ({
   await expect(ai).toContainText(/The weather in San Francisco is \w+ \(72°F\)\. The weather in Berlin is \w+ \(72°F\)\./, { timeout: 15_000 });
   await expect(ai).toContainText('The weather tool execution for New York was not approved (blocked by policy).');
 });
+
+test('tool-approval: a suggestion chip runs an automatically approved call', async ({ page }) => {
+  await page.goto('/tool-approval');
+  await page.getByTestId('try-prompt').filter({ hasText: /^What is the weather in San Francisco\?$/ }).click();
+  const ai = page.getByTestId('message-assistant');
+  await expect(ai).toContainText(/Weather tool execution for\s+San Francisco\s+was automatically\s+approved\./);
+  await expect(ai).toContainText(/The weather in San Francisco is (sunny|cloudy|rainy|windy) \(72°F\)\./, { timeout: 15_000 });
+});

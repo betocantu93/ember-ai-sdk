@@ -6,7 +6,7 @@ Port of [`ai-e2e-next/app/chat/persistence`](https://github.com/vercel/ai/tree/m
 
 <EmberDemo name="persistence" height="320px" />
 
-**Try it:** Send a message, reload the page, and send another one.
+**Try it:** Click a suggestion, reload the page, and send another one.
 
 The demo wraps the example component the way the examples app's route does: [`docs/demos/persistence.gts`](https://github.com/betocantu93/ember-ai-sdk/blob/main/docs/demos/persistence.gts).
 

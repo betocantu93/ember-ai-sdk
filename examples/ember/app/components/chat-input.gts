@@ -2,12 +2,15 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
+import Suggestions from './suggestions.gts';
 
 export interface ChatInputSignature {
   Args: {
     status: string;
     onSubmit: (text: string) => void;
     stop?: () => void;
+    /** Prompts to show as clickable chips above the input (not upstream: so the demos run without typing). */
+    suggestions?: readonly string[];
   };
 }
 
@@ -37,6 +40,9 @@ export default class ChatInput extends Component<ChatInputSignature> {
   };
 
   <template>
+    {{#if @suggestions}}
+      <Suggestions @prompts={{@suggestions}} @onPick={{@onSubmit}} @disabled={{not (eq @status "ready")}} />
+    {{/if}}
     <form class="chat-input" {{on "submit" this.submit}}>
       <input
         placeholder="Say something..."

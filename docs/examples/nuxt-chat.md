@@ -6,7 +6,7 @@ Port of [`nuxt-openai/pages/index.vue`](https://github.com/vercel/ai/tree/main/e
 
 <EmberDemo name="nuxt-chat" height="340px" />
 
-**Try it:** Send any message.
+**Try it:** Click a suggestion, or type your own.
 
 ## Component
 

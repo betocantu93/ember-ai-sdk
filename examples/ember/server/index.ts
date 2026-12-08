@@ -19,6 +19,7 @@ import './routes/reasoning.ts';
 import './routes/sources.ts';
 import './routes/data-ui-parts.ts';
 import './routes/dynamic-tools.ts';
+import './routes/generative-ui.ts';
 
 export { handle, listRoutes } from './router.ts';
 export { configureProvider, isRealProvider } from './model.ts';

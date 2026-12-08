@@ -6,7 +6,7 @@ Port of [`nuxt-openai/pages/use-chat-request`](https://github.com/vercel/ai/tree
 
 <EmberDemo name="use-chat-request" height="300px" />
 
-**Try it:** Send two messages; the server says it received one each time.
+**Try it:** Click both suggestions; the server says it received one message each time.
 
 ## Component
 

@@ -23,3 +23,13 @@ test('reasoning: renders the reasoning part before the answer', async ({ page })
   expect(order).toEqual(['reasoning-part', 'text-part']);
   expect(errors).toEqual([]);
 });
+
+test('reasoning: a suggestion chip sends its prompt without typing', async ({ page }) => {
+  await page.goto('/reasoning');
+  await page.getByTestId('try-prompt').filter({ hasText: 'How do rainbows form?' }).click();
+  await expect(page.getByTestId('message-user')).toContainText('How do rainbows form?');
+  const ai = page.getByTestId('message-assistant');
+  await expect(ai.locator('pre.reasoning-part')).toContainText('The user wrote "How do rainbows form?"');
+  await expect(ai.locator('pre.text-part')).toContainText('Here is my answer to "How do rainbows form?"');
+  await expect(page.getByPlaceholder('Say something...')).toBeEnabled();
+});

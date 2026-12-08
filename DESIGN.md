@@ -214,6 +214,7 @@ protocol. The handlers are plain `(Request) => Response` and run:
 
 | Upstream example | Ember route | API route | Status |
 |---|---|---|---|
+| — (Ember original: generative UI showcase) | `/generative-ui` | `/api/generative-ui` | e2e; reasoning, tool, data, source and approval parts, each with its own component |
 | sveltekit `chat` | `/chat` | `/api/chat` | ported, e2e |
 | sveltekit `chat/[id]` | `/chat/:id` | `/api/chat` | ported |
 | sveltekit `completion` | `/completion` | `/api/completion` | ported, e2e |

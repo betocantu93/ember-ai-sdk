@@ -1,5 +1,10 @@
 # Examples
 
+Start with the [Generative UI showcase](./generative-ui): a travel assistant whose answers stream weather
+cards, an itinerary that fills in as it is drafted, sources and a booking that waits for your approval.
+
+<EmberDemo name="generative-ui" height="600px" />
+
 Every upstream AI SDK UI example (the SvelteKit and Nuxt examples, and the chats of the Next.js end-to-end
 app) is ported to Ember in [`examples/ember`](https://github.com/betocantu93/ember-ai-sdk/tree/main/examples/ember),
 one route per example.
@@ -12,6 +17,7 @@ API key. With `pnpm dev`, they run as Vite middleware instead (and use OpenAI wh
 
 | Example | Ported from | Shows |
 | --- | --- | --- |
+| [**Generative UI showcase**](./generative-ui) | none: an Ember original | reasoning, tool, data, source and approval parts, each rendered by its own component |
 | [Chat with tools](./chat) | [`sveltekit-openai/src/routes/chat`](https://github.com/vercel/ai/tree/main/examples/sveltekit-openai/src/routes/chat) | server, client and confirmation tools |
 | [Chat by id](./chat-id) | [`sveltekit-openai/src/routes/chat/[id]`](https://github.com/vercel/ai/tree/main/examples/sveltekit-openai/src/routes/chat/[id]) | a chat per route id |
 | [Chat (Nuxt)](./nuxt-chat) | [`nuxt-openai/pages/index.vue`](https://github.com/vercel/ai/tree/main/examples/nuxt-openai/pages/index.vue) | stop, retry |

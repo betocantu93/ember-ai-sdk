@@ -4,6 +4,10 @@ import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
 import { useObject } from 'ember-ai-sdk';
 import { notificationSchema } from '#server/schemas/structured-object-schema.ts';
+import Suggestions from '../components/suggestions.gts';
+
+// themes to click instead of typing
+const SUGGESTIONS = ['Messages during finals week', 'A product launch', 'Planning a road trip'];
 
 export default class StructuredObjectExample extends Component {
   structuredObject = useObject(this, {
@@ -32,6 +36,12 @@ export default class StructuredObjectExample extends Component {
     }
   };
 
+  /** A suggestion chip: submits the theme like the form does. */
+  pick = (theme: string) => {
+    this.userMessage = theme;
+    void this.structuredObject.submit(theme);
+  };
+
   <template>
     <main class="chat">
       <div class="messages">
@@ -45,6 +55,7 @@ export default class StructuredObjectExample extends Component {
         {{/each}}
       </div>
       <form class="composer" {{on "submit" this.handleSubmit}}>
+        <Suggestions @prompts={{SUGGESTIONS}} @onPick={{this.pick}} @disabled={{this.structuredObject.loading}} />
         <textarea
           placeholder="Think of a theme to generate three notifications..."
           value={{this.input}}

@@ -6,7 +6,7 @@ Port of [`ai-e2e-next/app/chat/data-ui-parts`](https://github.com/vercel/ai/tree
 
 <EmberDemo name="data-ui-parts" height="320px" />
 
-**Try it:** Ask "What is the weather in Berlin?".
+**Try it:** Click a suggestion, or type your own.
 
 ## Component
 

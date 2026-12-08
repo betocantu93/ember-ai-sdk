@@ -6,6 +6,12 @@ import { DefaultChatTransport, type UIMessage } from 'ai';
 import { MessageParts, useChat, type PartComponents, type PartSignature } from 'ember-ai-sdk';
 import ChatInput from '../components/chat-input.gts';
 
+// prompts to click instead of typing (the mock model answers these)
+const SUGGESTIONS = [
+  'Why is the sky blue?',
+  'How do rainbows form?',
+];
+
 const TextPart: TOC<PartSignature<UIMessage, 'text'>> = <template>
   <pre class="text-part">{{@part.text}}</pre>
 </template>;
@@ -54,7 +60,7 @@ export default class ReasoningExample extends Component {
         </div>
       {{/if}}
 
-      <ChatInput @status={{this.chat.status}} @onSubmit={{this.send}} />
+      <ChatInput @status={{this.chat.status}} @onSubmit={{this.send}} @suggestions={{SUGGESTIONS}} />
     </div>
   </template>
 }

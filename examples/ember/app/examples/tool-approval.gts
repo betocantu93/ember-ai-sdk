@@ -10,6 +10,14 @@ import ChatInput from '../components/chat-input.gts';
 import WeatherWithApprovalView from '../components/tool/weather-with-approval-view.gts';
 import type { OpenAIWeatherToolApprovalAgentUIMessage } from '#server/agent/openai/weather-tool-approval-agent.ts';
 
+// prompts to click instead of typing (the mock model answers these)
+const SUGGESTIONS = [
+  'What is the weather in Berlin?',
+  'What is the weather in San Francisco?',
+  'What is the weather in New York?',
+  'What is the weather in San Francisco, New York and Paris?',
+];
+
 const TextPart: TOC<PartSignature<OpenAIWeatherToolApprovalAgentUIMessage, 'text'>> = <template>
   <div class="text-part">{{@part.text}}</div>
 </template>;
@@ -39,7 +47,7 @@ export default class ToolApprovalExample extends Component {
         </div>
       {{/each}}
 
-      <ChatInput @status={{this.chat.status}} @onSubmit={{this.send}} />
+      <ChatInput @status={{this.chat.status}} @onSubmit={{this.send}} @suggestions={{SUGGESTIONS}} />
     </div>
   </template>
 }

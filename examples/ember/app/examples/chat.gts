@@ -5,6 +5,10 @@ import { on } from '@ember/modifier';
 import { fn } from '@ember/helper';
 import { useChat } from 'ember-ai-sdk';
 import type { UIMessage } from 'ai';
+import Suggestions from '../components/suggestions.gts';
+
+// prompts to click instead of typing (the mock model answers these)
+const SUGGESTIONS = ['What is the weather in Berlin?', 'Where am I?', 'Hello!'];
 
 export type ChatMessage = UIMessage<
   unknown,
@@ -72,6 +76,9 @@ export default class ChatExample extends Component<{ Args: { id?: string; links?
     void this.chat.addToolOutput({ toolCallId, tool: 'askForConfirmation', output });
   };
 
+  /** A suggestion chip: sends the prompt like the form does. */
+  pick = (text: string) => void this.chat.sendMessage({ text });
+
   <template>
     <main class="chat">
       <div class="messages">
@@ -79,7 +86,7 @@ export default class ChatExample extends Component<{ Args: { id?: string; links?
           <div class="{{mapRoleToClass message.role}}" data-testid="message-{{message.role}}">
             {{#each message.parts as |part|}}
               {{#if (eq part.type "text")}}
-                {{part.text}}
+                <span class="pre-wrap">{{part.text}}</span>
               {{else if (eq part.type "tool-askForConfirmation")}}
                 {{#if (eq part.state "input-available")}}
                   <div class="tool">
@@ -120,6 +127,7 @@ export default class ChatExample extends Component<{ Args: { id?: string; links?
             <a href="chat/3">chat 3</a>
           </div>
         {{/if}}
+        <Suggestions @prompts={{SUGGESTIONS}} @onPick={{this.pick}} @disabled={{this.disabled}} />
         <textarea
           placeholder="Send a message..."
           value={{this.input}}

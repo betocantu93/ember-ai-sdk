@@ -6,7 +6,7 @@ Port of [`sveltekit-openai/src/routes/structured-object`](https://github.com/ver
 
 <EmberDemo name="structured-object" height="320px" />
 
-**Try it:** Enter a theme such as "finals week" and send.
+**Try it:** Click a theme, or type your own.
 
 ## Component
 

@@ -5,28 +5,51 @@
   --vp-c-brand-2: #c8432f;
   --vp-c-brand-3: #e04e39;
 }
+/* the demo box: a card with its own scroll, so a long chat doesn't grow the page */
 .ember-demo {
   border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  padding: 16px;
-  margin: 16px 0;
+  border-radius: 14px;
+  padding: 20px;
+  margin: 20px 0;
+  max-height: 640px;
   overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--vp-c-bg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
 }
+.dark .ember-demo { box-shadow: none; }
 .ember-demo__canvas { height: 100%; }
 .ember-demo__error { color: var(--vp-c-danger-1); }
 .ember-demo__placeholder { color: var(--vp-c-text-2); }
-/* the example styles define a full-page layout; inside docs the demo box is the page */
+/* the demos take their colors from the VitePress theme (examples/ember/app/styles.css has the rest) */
+:root .ember-demo .ai-demo {
+  --bg: var(--vp-c-bg);
+  --fg: var(--vp-c-text-1);
+  --muted: var(--vp-c-text-2);
+  --border: var(--vp-c-divider);
+  font-size: 15px;
+}
+/* the examples' full-page sizes don't apply inside the box */
 .ember-demo .chat { min-height: 0; }
-.ember-demo :is(button, textarea, input) { font-size: 14px; }
-.ember-demo .bubble.user { background: var(--vp-c-bg-soft); }
+.ember-demo .ai-demo :is(.e2e-chat .chat-input, .ai-example > form:not(.composer)) { bottom: 0; }
+/* the generative UI showcase is a card of its own: the box only frames it */
+.ember-demo:has(.gx) { padding: 0; max-height: none; overflow: hidden; }
+.ember-demo .ai-demo .gx { height: 600px; max-width: none; border: 0; border-radius: 0; box-shadow: none; }
+@media (max-width: 640px) {
+  .ember-demo .ai-demo .gx { height: 560px; }
+}
 
 @media (min-width: 640px) {
   :root { --vp-home-hero-image-filter: blur(72px); }
 }
-.VPHero .image-src { max-width: 300px; max-height: 300px; }
+.VPHero .image-src { max-width: 300px; max-height: 250px; }
 @media (min-width: 640px) {
   .VPHero .image-src { max-width: 380px; max-height: 380px; }
 }
 @media (min-width: 960px) {
   .VPHero .image-src { max-width: 480px; max-height: 480px; }
 }
+
+/* the home page demo */
+.home-demo { max-width: 860px; margin: 8px auto 0; }
+.home-demo__caption { text-align: center; color: var(--vp-c-text-2); font-size: 14px; margin-top: 12px; }

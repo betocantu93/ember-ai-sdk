@@ -10,6 +10,12 @@ import type { TOC } from '@ember/component/template-only';
 import type Owner from '@ember/owner';
 import ChatInput from '../components/chat-input.gts';
 
+// prompts to click instead of typing (the mock model answers these)
+const SUGGESTIONS = [
+  'Count to thirty, slowly',
+  'Tell me a long story',
+];
+
 const base = import.meta.env.BASE_URL;
 
 const TextPart: TOC<PartSignature<UIMessage, 'text'>> = <template>
@@ -84,7 +90,7 @@ export default class ResumeChat extends Component<ResumeChatSignature> {
         </div>
       {{/if}}
 
-      <ChatInput @status={{this.chat.status}} @onSubmit={{this.send}} />
+      <ChatInput @status={{this.chat.status}} @onSubmit={{this.send}} @suggestions={{SUGGESTIONS}} />
     </div>
   </template>
 }

@@ -6,7 +6,7 @@ Port of [`nuxt-openai/pages/use-chat-tools`](https://github.com/vercel/ai/tree/m
 
 <EmberDemo name="use-chat-tools" height="360px" />
 
-**Try it:** Ask "What is the weather in Berlin?" or "Where am I?".
+**Try it:** Click a suggestion, or type your own.
 
 ## Component
 

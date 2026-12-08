@@ -6,7 +6,7 @@ Port of [`sveltekit-openai/src/routes/chat`](https://github.com/vercel/ai/tree/m
 
 <EmberDemo name="chat" height="380px" />
 
-**Try it:** Ask "What is the weather in Berlin?" (server tool, 2 seconds), or "Where am I?" (confirm, then the client tool runs).
+**Try it:** Click a suggestion, or type your own: the weather calls a server tool, "Where am I?" asks you to confirm, then runs a client tool.
 
 ## Component
 

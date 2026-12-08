@@ -6,7 +6,7 @@ Port of [`ai-e2e-next/app/chat/reasoning`](https://github.com/vercel/ai/tree/mai
 
 <EmberDemo name="reasoning" height="320px" />
 
-**Try it:** Send any message.
+**Try it:** Click a suggestion, or type your own.
 
 ## Component
 

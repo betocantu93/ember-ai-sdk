@@ -4,6 +4,10 @@ import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
 import { useChat } from 'ember-ai-sdk';
 import { nuxtChatTransport, textOf } from './nuxt-shared.ts';
+import Suggestions from '../components/suggestions.gts';
+
+// prompts to click instead of typing (the mock model answers these)
+const SUGGESTIONS = ['Tell me a long story', 'Explain throttling'];
 
 export default class UseChatThrottleExample extends Component {
   @tracked input = '';
@@ -38,6 +42,13 @@ export default class UseChatThrottleExample extends Component {
     this.input = (e.target as HTMLInputElement).value;
   };
 
+  get suggestionsDisabled() {
+    return this.chat.status !== 'ready';
+  }
+
+  /** A suggestion chip: sends the prompt like the form does. */
+  pick = (text: string) => void this.chat.sendMessage({ text });
+
   <template>
     <div class="ai-example">
       {{#each this.chat.messages key="id" as |message|}}
@@ -59,6 +70,7 @@ export default class UseChatThrottleExample extends Component {
         </div>
       {{/if}}
 
+      <Suggestions @prompts={{SUGGESTIONS}} @onPick={{this.pick}} @disabled={{this.suggestionsDisabled}} />
       <form {{on "submit" this.handleSubmit}}>
         <input
           value={{this.input}}

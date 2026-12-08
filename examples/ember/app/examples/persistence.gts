@@ -4,6 +4,12 @@ import { DefaultChatTransport, type UIMessage } from 'ai';
 import { MessageParts, useChat } from 'ember-ai-sdk';
 import ChatInput from '../components/chat-input.gts';
 
+// prompts to click instead of typing (the mock model answers these)
+const SUGGESTIONS = [
+  'Hi! Please remember this chat.',
+  'Which message of this chat is this?',
+];
+
 export default class PersistenceChat extends Component<{
   Args: { id?: string | undefined; initialMessages?: UIMessage[] };
 }> {
@@ -27,7 +33,7 @@ export default class PersistenceChat extends Component<{
         </div>
       {{/each}}
 
-      <ChatInput @status={{this.chat.status}} @onSubmit={{this.send}} />
+      <ChatInput @status={{this.chat.status}} @onSubmit={{this.send}} @suggestions={{SUGGESTIONS}} />
     </div>
   </template>
 }

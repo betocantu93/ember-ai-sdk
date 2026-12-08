@@ -6,7 +6,7 @@ Port of [`ai-e2e-next/app/chat/human-in-the-loop`](https://github.com/vercel/ai/
 
 <EmberDemo name="human-in-the-loop" height="340px" />
 
-**Try it:** Ask "What is the weather in Berlin?" and answer Yes or No; or "What is the local time in Tokyo?" (no confirmation).
+**Try it:** Click a suggestion, or type your own: the weather asks for your confirmation, the time does not.
 
 ## Component
 

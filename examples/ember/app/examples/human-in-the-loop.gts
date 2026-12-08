@@ -16,6 +16,10 @@ import {
   getToolsRequiringConfirmation,
 } from '#server/routes/human-in-the-loop/utils.ts';
 import type { HumanInTheLoopUIMessage } from '#server/routes/human-in-the-loop/types.ts';
+import Suggestions from '../components/suggestions.gts';
+
+// prompts to click instead of typing (the mock model answers these)
+const SUGGESTIONS = ['What is the weather in Berlin?', 'What is the time in Tokyo?'];
 
 const toolsRequiringConfirmation = getToolsRequiringConfirmation(tools);
 
@@ -108,6 +112,13 @@ export default class HumanInTheLoopExample extends Component {
     this.input = (e.target as HTMLInputElement).value;
   };
 
+  get suggestionsDisabled() {
+    return this.chat.status !== 'ready' || this.pendingToolCallConfirmation;
+  }
+
+  /** A suggestion chip: sends the prompt like the form does. */
+  pick = (text: string) => void this.chat.sendMessage({ text });
+
   <template>
     <div class="e2e-chat">
       {{#each this.chat.messages key="id" as |m|}}
@@ -118,6 +129,7 @@ export default class HumanInTheLoopExample extends Component {
         </div>
       {{/each}}
 
+      <Suggestions @prompts={{SUGGESTIONS}} @onPick={{this.pick}} @disabled={{this.suggestionsDisabled}} />
       <form class="chat-input" {{on "submit" this.submit}}>
         <input
           disabled={{this.pendingToolCallConfirmation}}

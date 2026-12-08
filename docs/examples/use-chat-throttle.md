@@ -6,7 +6,7 @@ Port of [`nuxt-openai/pages/use-chat-throttle`](https://github.com/vercel/ai/tre
 
 <EmberDemo name="use-chat-throttle" height="300px" />
 
-**Try it:** Send a message and watch it arrive in larger steps.
+**Try it:** Click a suggestion and watch the answer arrive in larger steps.
 
 ## Component
 

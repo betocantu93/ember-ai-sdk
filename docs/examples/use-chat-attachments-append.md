@@ -6,7 +6,7 @@ Port of [`nuxt-openai/pages/use-chat-attachments-append`](https://github.com/ver
 
 <EmberDemo name="use-chat-attachments-append" height="340px" />
 
-**Try it:** Pick an image, type a message and send it.
+**Try it:** Click "Describe these sample images" (it attaches two bundled images), or pick your own.
 
 ## Component
 

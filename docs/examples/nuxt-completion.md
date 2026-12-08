@@ -6,7 +6,7 @@ Port of [`nuxt-openai/pages/completion`](https://github.com/vercel/ai/tree/main/
 
 <EmberDemo name="nuxt-completion" height="220px" />
 
-**Try it:** Enter a prompt and press Enter.
+**Try it:** Click a suggestion, or type your own.
 
 ## Component
 

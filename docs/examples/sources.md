@@ -6,7 +6,7 @@ Port of [`ai-e2e-next/app/chat/sources`](https://github.com/vercel/ai/tree/main/
 
 <EmberDemo name="sources" height="340px" />
 
-**Try it:** Ask anything; the mock model searches and cites its sources.
+**Try it:** Click a suggestion, or type your own.
 
 ## Component
 

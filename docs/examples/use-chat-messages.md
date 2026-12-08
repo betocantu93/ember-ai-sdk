@@ -6,7 +6,7 @@ Port of [`nuxt-openai/pages/use-chat-messages`](https://github.com/vercel/ai/tre
 
 <EmberDemo name="use-chat-messages" height="300px" />
 
-**Try it:** Send a message; the answer counts the history it received.
+**Try it:** Click a suggestion, or type your own; the answer counts the history it received.
 
 ## Component
 

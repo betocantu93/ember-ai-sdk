@@ -4,6 +4,12 @@ Generative user interfaces (generative UI) let a large language model go beyond 
 the answer contains a weather card, a stock chart, a confirmation dialog. This makes for a more engaging,
 AI-native experience.
 
+<EmberDemo name="generative-ui" height="600px" />
+
+Click a prompt: the answer streams reasoning, a weather tool call, an itinerary data part that fills in as
+the server rewrites it, sources, and a hotel booking that waits for your approval. Each part is rendered by
+its own component; the [Generative UI showcase](/examples/generative-ui) has the source of all of them.
+
 At the core of generative UI are [tools](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling):
 functions you give the model for specialized tasks, like getting the weather in a location. The model
 decides when and how to call them. Generative UI connects the result of a tool call to a component:
@@ -24,7 +30,7 @@ component gets the typed `input` and `output` of `getWeather`, a `data-weather` 
 
 <EmberDemo name="data-ui-parts" height="320px" />
 
-Ask about the weather in a city. The server's weather tool writes a `data-weather` part with
+Click a suggestion, or ask about the weather in a city. The server's weather tool writes a `data-weather` part with
 `status: 'loading'` and updates it to `success`; the component registered for `data-weather` renders both
 states.
 

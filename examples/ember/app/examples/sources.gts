@@ -7,6 +7,12 @@ import { MessageParts, useChat, type PartComponents, type PartSignature } from '
 import ChatInput from '../components/chat-input.gts';
 import type { SourcesChatMessage } from '#server/routes/sources.ts';
 
+// prompts to click instead of typing (the mock model answers these)
+const SUGGESTIONS = [
+  'Streaming UI in Ember',
+  'What is the AI SDK?',
+];
+
 const json = (value: unknown) => JSON.stringify(value, null, 2);
 const isInput = (state: string) => state === 'input-available' || state === 'input-streaming';
 const doneText = (count: number | undefined) => `\n\nDONE - ${count} results`;
@@ -70,7 +76,7 @@ export default class SourcesExample extends Component {
         </div>
       {{/if}}
 
-      <ChatInput @status={{this.chat.status}} @onSubmit={{this.send}} />
+      <ChatInput @status={{this.chat.status}} @onSubmit={{this.send}} @suggestions={{SUGGESTIONS}} />
     </div>
   </template>
 }
