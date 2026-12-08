@@ -23,3 +23,5 @@ dist-tests-*/
 examples/ember/.shake-*/
 docs/.vitepress/dist/
 docs/.vitepress/cache/
+tests/playwright/test-results/
+tests/playwright/playwright-report/
