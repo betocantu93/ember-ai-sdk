@@ -68,6 +68,8 @@ test('generative-ui: denying the booking, and the weather prompt', async ({ page
   await hotel.getByRole('button', { name: 'Deny' }).click();
   await expect(hotel).toContainText('You declined this booking');
   await expect(page.getByTestId('message-assistant')).toContainText("No problem, I didn't book anything.");
+  // the reply may still be streaming: a send while busy is ignored (as upstream), so wait for ready
+  await expect(page.getByTestId('status')).toHaveText('Ready');
 
   const input = page.getByPlaceholder('Ask about weather, plans or hotels…');
   await input.fill("What's the weather in Tokyo?");
