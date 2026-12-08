@@ -58,7 +58,9 @@
     "addon-main.cjs",
     "declarations",
     "dist",
-    "src"
+    "src",
+    "LICENSE",
+    "NOTICE"
   ],
   "scripts": {
     "build": "rollup --config",

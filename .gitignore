@@ -20,3 +20,6 @@ node_modules/
 *.local
 .claude/
 dist-tests-*/
+examples/ember/.shake-*/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
