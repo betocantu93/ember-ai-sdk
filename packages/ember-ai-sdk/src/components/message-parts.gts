@@ -136,23 +136,25 @@ export default class MessageParts<
 
   isText = isText;
 
+  // whitespace control (~): no text between parts, so a parent with `white-space: pre-wrap`
+  // shows only the parts' own text
   <template>
-    {{#each @message.parts as |part index|}}
-      {{#let (this.componentFor part) as |PartComponent|}}
-        {{#if PartComponent}}
+    {{~#each @message.parts as |part index|~}}
+      {{~#let (this.componentFor part) as |PartComponent|~}}
+        {{~#if PartComponent~}}
           <PartComponent
             @part={{part}}
             @message={{@message}}
             @index={{index}}
             @chat={{@chat}}
           />
-        {{else if (has-block)}}
+        {{~else if (has-block)~}}
           {{yield part index}}
-        {{else if (this.isText part)}}
+        {{~else if (this.isText part)~}}
           {{part.text}}
-        {{/if}}
-      {{/let}}
-    {{/each}}
+        {{~/if~}}
+      {{~/let~}}
+    {{~/each~}}
   </template>
 }
 

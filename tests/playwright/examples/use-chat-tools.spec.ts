@@ -10,7 +10,7 @@ test('use-chat-tools: server-side weather tool', async ({ page }) => {
   await input.press('Enter');
   const assistant = page.getByTestId('message-assistant');
   await expect(assistant).toContainText('Getting weather information for Berlin...');
-  await expect(assistant).toContainText(/Weather in Berlin: (sunny|cloudy|rainy|snowy|windy)/);
+  await expect(assistant).toContainText(/Weather in Berlin:\s+(sunny|cloudy|rainy|snowy|windy)/);
   await expect(assistant).toContainText(/The weather is (sunny|cloudy|rainy|snowy|windy)\./);
 });
 
@@ -29,7 +29,7 @@ test('use-chat-tools: confirmation, then the client-side location tool', async (
   await input.fill('go ahead');
   await input.press('Enter');
   await expect(assistant.nth(1)).toContainText('Getting location...');
-  await expect(assistant.nth(1)).toContainText(/Location: (New York|Los Angeles|Chicago|San Francisco)/);
+  await expect(assistant.nth(1)).toContainText(/Location:\s+(New York|Los Angeles|Chicago|San Francisco)/);
 
   await input.fill('so?');
   await input.press('Enter');

@@ -83,6 +83,22 @@ module('Integration | MessageParts', function (hooks) {
     assert.dom('#out').hasText('Hello');
   });
 
+  test('renders no whitespace around parts', async function (assert) {
+    const m = message([
+      { type: 'text', text: 'Hello' },
+      { type: 'text', text: ' world' },
+    ]);
+    await render(
+      <template>
+        <div id="out"><MessageParts @message={{m}} /></div>
+      </template>,
+    );
+    assert.strictEqual(
+      document.querySelector('#out')!.textContent,
+      'Hello world',
+    );
+  });
+
   test('renders each part with the component registered for its type', async function (assert) {
     const components: PartComponents<WeatherMessage> = {
       text: TextPart,

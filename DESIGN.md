@@ -2,7 +2,7 @@
 
 The AI SDK UI layer (`useChat`, `useCompletion`, `useObject`) for Ember, built on the framework-agnostic
 `ai` package the way `@ai-sdk/svelte`, `@ai-sdk/vue` and `@ai-sdk/angular` are.
-Design date: 2026-12-08. Status: see section 10.
+Design date: 2026-12-08. Status: M0-M7 implemented and verified locally (see section 11); not yet run on GitHub Actions.
 
 Reference checkout: `vercel/ai` at `f6c4ee45ac56e19ef3727024ef03035fa34fec97` (2026-12-08), `ai@7.1.1`,
 `@ai-sdk/svelte@5.0.191`, `@ai-sdk/vue@4.0.191`, `@ai-sdk/angular@3.0.191`.
@@ -101,18 +101,28 @@ Goal: one token re-renders one text node. Not the message list, not the message,
   (`===` for primitives, `isDeepEqualData` for objects such as tool `input`/`output`, copied on write).
   Parts are matched by index and `type` (+ `toolCallId` for tool parts); a mismatch replaces that one part;
   extra parts are pushed, missing ones spliced. Different id: replace the slot.
-- `messages = next` (setter, used by `setMessages`, `regenerate`, truncation): keeps the reactive objects
+- `messages = next` (setter: `chat.messages = ...`, `regenerate`, truncation): keeps the reactive objects
   whose identity is preserved (`slice` of the current array) and converts the rest; then replaces the
   array contents in one write.
 - `popMessage()`: `messages.pop()`.
 - `snapshot(x)`: a deep plain copy (proxies stripped) for the stream processor to mutate.
+
+As built (following `@ai-sdk/vue`'s `VueChatState`, which the ported Vue tests pin down): the state keeps
+an internal plain array that `AbstractChat` reads and writes (it always holds the stream's own message
+objects), and a `published` tracked array of reactive messages that the UI reads through
+`chat.messages`. Every write marks the index dirty and publishes; publishing patches dirty messages in
+place with the reconciler above. With `throttle` (Vue's option name; React's `experimental_throttle`),
+publishing is leading-edge plus coalesced to the interval, for pushes as well as patches, and is flushed
+before the status becomes `ready`/`error` and before `regenerate()` (the one `AbstractChat` method that
+reads the public `messages`). `lastMessage` returns the internal message while a throttled update waits,
+because `AbstractChat` decides on its parts.
 
 Consequences: `{{#each chat.messages}}` is not invalidated by tokens (the array is unchanged), the
 `<Message>` for the streaming message is not invalidated (its `parts` array only changes on a new part),
 and `{{part.text}}` is the only thing that re-evaluates. Measured in `tests/perf/render-count-test.gts`
 with a 200-message conversation and a 500-token stream (render counts per component), and in the docs
 "Performance" page. Upstream React instead throttles (`experimental_throttle`); Ember does not need it for
-granularity but `Chat` accepts `experimental_throttle` (ms) for parity and applies it to writes.
+granularity but `Chat` accepts `throttle` (Vue's name; `experimental_throttle`, React's, is an alias).
 
 `chat.messages` items are plain-looking objects (proxies): `JSON.stringify`, spreading, `structuredClone`
 via `snapshot`, `lastAssistantMessageIsCompleteWithToolCalls({ messages })` all work.
@@ -160,13 +170,14 @@ const parts: PartComponents<MyUIMessage> = {
 | `new Chat(init)` (svelte/angular), `useChat` (react/vue) | `new Chat(init)`; `useChat(this, init)` | `useChat` returns the `Chat` and stops it when `this` is destroyed |
 | `chat.messages / status / error / id / lastMessage` | same, tracked | `messages` is settable (svelte) |
 | `sendMessage, regenerate, stop, resumeStream, clearError, addToolResult, addToolOutput, addToolApprovalResponse, experimental_*queue*` | inherited from `AbstractChat` unchanged | |
-| `experimental_throttle` (react) | `init.experimental_throttle` | optional, section 3 |
+| `throttle` (vue) / `experimental_throttle` (react) | `init.throttle` (alias `experimental_throttle`) | section 3 |
+| `resume` (react) | `init.resume` | calls `resumeStream()` in a microtask after creation |
 | `new Completion(opts)` / `useCompletion` | `new Completion(opts)`; `useCompletion(this, opts)` | `completion`, `input`, `loading`, `error`, `complete`, `handleSubmit`, `stop`, `setCompletion` (react) |
 | `new StructuredObject(opts)` / `useObject` / `experimental_useObject` | `new StructuredObject(opts)`; `useObject(this, opts)` (+ `experimental_useObject`) | `object`, `loading`, `error`, `submit`, `stop`, `clear` |
 | `createAIContext()` (svelte) | `createAIContext()` | section 2.3 |
 | — | `<MessageParts>`, `PartComponents` | section 4 |
 
-Deliberate differences: section 2.3 (owner-keyed sharing), section 3 (proxied messages, throttle optional),
+Deliberate differences (full list: docs/guide/differences.md): section 2.3 (owner-keyed sharing), section 3 (proxied messages: `structuredClone` of a message throws, use `snapshot`/JSON),
 `input` is a tracked property you bind with `{{on "input"}}` (no two-way binding in Ember).
 
 **Tests.** Every upstream test name is ported. `scripts/parity.mjs` reads the pinned upstream test files'
@@ -177,7 +188,17 @@ files under `tests/types/`.
 
 | Upstream file | Tests | Ember file | Ported |
 |---|---|---|---|
-| filled in by `scripts/parity.mjs` (see PARITY.md) | | | |
+| svelte `chat.svelte.test.ts` | 23 | `tests/unit/chat-test.ts` | 23 |
+| svelte `completion.svelte.test.ts` | 11 | `tests/unit/completion-test.gts` | 11 |
+| svelte `structured-object.svelte.test.ts` | 16 | `tests/unit/structured-object-test.gts` | 16 |
+| vue `use-chat.ui.test.ts` | 15 | `tests/integration/use-chat-test.gts` | 15 |
+| vue `chat.vue.ui.test.tsx` | 19 | `tests/integration/chat-ui-test.gts` | 19 |
+| vue `use-completion.ui.test.ts` | 8 | `tests/integration/use-completion-test.gts` | 8 |
+| vue `use-object.ui.test.tsx` | 16 | `tests/integration/use-object-test.gts` | 16 |
+| **total** | **108** | | **108, 0 skipped, all passing** |
+
+Plus Ember-only tests (`MessageParts`, render granularity, `resume`) and type tests ported from the
+`*.test-d.ts` files: 123 QUnit tests. Regenerate with `node scripts/parity.mjs`.
 
 ## 6. Examples (no API key needed)
 
@@ -191,26 +212,35 @@ protocol. The handlers are plain `(Request) => Response` and run:
 - in **`vite dev`** as middleware, so requests show in the network tab. With `OPENAI_API_KEY` set
   (dev only, never in the browser) the middleware uses `@ai-sdk/openai` instead of the mock.
 
-| Upstream example | Ember route | Status |
-|---|---|---|
-| sveltekit `chat` / nuxt `index` | `/chat` | see PARITY.md |
-| sveltekit `chat/[id]` (persistence by id) | `/chat/:id` | |
-| sveltekit `completion` / nuxt `completion` | `/completion` | |
-| sveltekit `structured-object` / nuxt `use-object` | `/structured-object` | |
-| nuxt `use-chat-tools` (client + server tools, `onToolCall`, `addToolOutput`) | `/use-chat-tools` | |
-| nuxt `use-chat-attachments` | `/use-chat-attachments` | |
-| nuxt `use-chat-attachments-append` | `/use-chat-attachments-append` | |
-| nuxt `use-chat-messages` | `/use-chat-messages` | |
-| nuxt `use-chat-request` | `/use-chat-request` | |
-| nuxt `use-chat-throttle` | `/use-chat-throttle` | |
-| ai-e2e-next `chat/human-in-the-loop` | `/human-in-the-loop` | |
-| ai-e2e-next `chat/tool-approval` | `/tool-approval` | |
-| ai-e2e-next `chat/resume` (resumable streams) | `/resume` | |
-| ai-e2e-next `chat/persistence` | `/persistence` | |
-| ai-e2e-next `chat/reasoning` | `/reasoning` | |
-| ai-e2e-next `chat/sources` | `/sources` | |
-| ai-e2e-next `chat/data-ui-parts` | `/data-ui-parts` | |
-| ai-e2e-next `chat/dynamic-tools` | `/dynamic-tools` | |
+| Upstream example | Ember route | API route | Status |
+|---|---|---|---|
+| sveltekit `chat` | `/chat` | `/api/chat` | ported, e2e |
+| sveltekit `chat/[id]` | `/chat/:id` | `/api/chat` | ported |
+| sveltekit `completion` | `/completion` | `/api/completion` | ported, e2e |
+| sveltekit `structured-object` | `/structured-object` | `/api/structured-object` | ported, e2e |
+| nuxt `index` (chat) | `/nuxt-chat` | `/api/nuxt-chat` (upstream `/api/chat`, renamed: ours is sveltekit's) | ported, e2e |
+| nuxt `completion` | `/nuxt-completion` | `/api/nuxt-completion` (renamed likewise) | ported, e2e |
+| nuxt `use-object` | `/use-object` | `/api/use-object` | ported, e2e |
+| nuxt `use-chat-tools` | `/use-chat-tools` | `/api/use-chat-tools` | ported, e2e |
+| nuxt `use-chat-attachments` | `/use-chat-attachments` | `/api/nuxt-chat` | ported, e2e |
+| nuxt `use-chat-attachments-append` | `/use-chat-attachments-append` | `/api/nuxt-chat` | ported, e2e |
+| nuxt `use-chat-messages` | `/use-chat-messages` | `/api/nuxt-chat` | ported, e2e |
+| nuxt `use-chat-request` | `/use-chat-request` | `/api/use-chat-request` | ported, e2e |
+| nuxt `use-chat-throttle` | `/use-chat-throttle` | `/api/nuxt-chat` | ported, e2e |
+| nuxt `server/api/chat-with-vision.ts` | — | — | not ported: no upstream page uses it |
+| ai-e2e-next `chat/human-in-the-loop` | `/human-in-the-loop` | `/api/chat/human-in-the-loop` | ported, e2e |
+| ai-e2e-next `chat/tool-approval` | `/tool-approval` | `/api/chat/tool-approval` | ported, e2e |
+| ai-e2e-next `chat/resume` | `/resume`, `/resume/:id` | `/api/chat/resume`, `GET .../:id/stream` | ported, e2e; in-memory stand-in for `resumable-stream` (limits in `server/util/resumable-stream.ts`) |
+| ai-e2e-next `chat/persistence` | `/persistence`, `/persistence/:id` | `/api/chat/persistence` | ported, e2e; store = Map + localStorage |
+| ai-e2e-next `chat/reasoning` | `/reasoning` | `/api/chat/reasoning` | ported, e2e |
+| ai-e2e-next `chat/sources` | `/sources` | `/api/chat/sources` | ported, e2e; mock plays Anthropic's web search |
+| ai-e2e-next `chat/data-ui-parts` | `/data-ui-parts` | `/api/chat/data-ui-parts` | ported, e2e |
+| ai-e2e-next `chat/dynamic-tools` | `/dynamic-tools` | `/api/chat/dynamic-tools` | ported, e2e |
+
+Upstream bugs found while porting (kept fixed in our ports, worth reporting upstream by the maintainer):
+`await chat.addToolOutput()` inside `onToolCall` deadlocks with `ai` 7 (sveltekit `chat`, nuxt
+`use-chat-tools`); the next `resume`/`persistence` routes read `chatId` while `DefaultChatTransport`
+sends `id`.
 
 ## 7. Docs
 
@@ -239,7 +269,21 @@ License Apache-2.0 with upstream's notice, because tests, examples and adapter c
 | `trackedObject` per-key semantics differ across 6.8 → 7.6 | try matrix + render-count tests on each scenario |
 | Mock model drifts from real provider behavior | examples can switch to `@ai-sdk/openai` in dev with a key |
 
-## 10. Milestones
+## 10. Decisions forced by the ported tests
+
+| Behavior | Decision | Pinned by |
+|---|---|---|
+| `initialCompletion` / `initialValue` with a shared `id` | only the first instance sets it; later ones read the shared value (React SWR, Vue) | vue `use-completion.ui` "preserves a cleared completion when reusing an id" |
+| `StructuredObject.submit` cancellation | abort controller created first, `aborted` re-checked after each state change, an older stream's close doesn't touch a newer submission | vue `use-object.ui` "cancellation" module |
+| default `content-type` header | lowercase, so user headers override it instead of duplicating | vue `use-object.ui` "custom transport" |
+| `useChat` owner destroyed | stops publishing and aborts the request, does **not** close the transport (it may be shared); `chat.dispose()` (AbstractChat) closes it | vue `use-chat.ui` "transport lifecycle" |
+| `Chat` created during render (getter) | initial messages are published without reading tracked state | svelte `chat` "reactivity > should be able to render as a derived" |
+
+Deliberate difference kept: Vue's scope disposal leaves the request running; Ember's destructor aborts it
+(a destroyed component should not keep a stream open). Ported tests that close the server stream after
+disposal tolerate the aborted stream.
+
+## 11. Milestones
 
 - **M0** scaffold, DESIGN.md. **M1** `Chat` + reconciler + chat tests. **M2** `Completion`, `StructuredObject`,
   `use*`, their tests. **M3** `<MessageParts>` + types + render-count perf test. **M4** examples app + mock

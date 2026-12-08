@@ -36,7 +36,9 @@ export default class ChatExample extends Component<{ Args: { id?: string; links?
         const cities = ['New York', 'Los Angeles', 'Chicago', 'San Francisco'];
         const location = cities[Math.floor(Math.random() * cities.length)]!;
 
-        await this.chat.addToolOutput({
+        // not awaited: onToolCall runs inside the chat's serial update job, and addToolOutput
+        // queues another job behind it (awaiting it here deadlocks, see the AI SDK docs)
+        void this.chat.addToolOutput({
           toolCallId: toolCall.toolCallId,
           tool: 'getLocation',
           output: location,

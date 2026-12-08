@@ -28,6 +28,16 @@ export type ChatInit<UI_MESSAGE extends UIMessage = UIMessage> =
      * `@ai-sdk/vue`'s `useChat` and `experimental_throttle` in `@ai-sdk/react`.
      */
     throttle?: number;
+
+    /**
+     * Resume an ongoing stream for this chat id when the chat is created (React's `resume`
+     * option). Calls `resumeStream()` in a microtask, so it is safe in a getter or constructor
+     * that runs during render. Requires a transport with `reconnectToStream`.
+     */
+    resume?: boolean;
+
+    /** @deprecated React's name for `throttle`; use `throttle`. */
+    experimental_throttle?: number;
   };
 
 /**
@@ -226,8 +236,16 @@ export class Chat<
 > extends AbstractChat<UI_MESSAGE> {
   #state: EmberChatState<UI_MESSAGE>;
 
-  constructor({ throttle, ...init }: ChatInit<UI_MESSAGE> = {}) {
-    const state = new EmberChatState<UI_MESSAGE>(init.messages, throttle);
+  constructor({
+    throttle,
+    experimental_throttle,
+    resume,
+    ...init
+  }: ChatInit<UI_MESSAGE> = {}) {
+    const state = new EmberChatState<UI_MESSAGE>(
+      init.messages,
+      throttle ?? experimental_throttle,
+    );
     super({ ...init, state });
     this.#state = state;
 
@@ -239,6 +257,10 @@ export class Chat<
       return regenerate(options);
     };
 
+    if (resume) {
+      queueMicrotask(() => void this.resumeStream());
+    }
+
     const dispose = this.dispose;
     /** Stops active work, releases the transport and stops updating the UI. */
     this.dispose = async () => {
@@ -247,7 +269,6 @@ export class Chat<
     };
   }
 
-  /** The messages, as reactive objects. Treat them as read-only; assign `chat.messages` to change them. */
   /**
    * Stop updating the UI and abort the active request, without closing the transport (it may be
    * shared). `useChat` calls this when its parent is destroyed; `dispose()` also closes the
@@ -258,6 +279,7 @@ export class Chat<
     void this.stop();
   }
 
+  /** The messages, as reactive objects. Treat them as read-only; assign `chat.messages` to change them. */
   override get messages(): UI_MESSAGE[] {
     return this.#state.published;
   }

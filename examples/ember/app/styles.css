@@ -50,3 +50,38 @@ button:disabled { opacity: 0.5; cursor: default; }
 pre { white-space: pre-wrap; word-break: break-word; font-size: 0.85em; margin: 0; }
 table { border-collapse: collapse; }
 td, th { border: 1px solid var(--border); padding: 4px 8px; text-align: left; }
+
+/* completion, use-object, nuxt examples */
+.pre-wrap { white-space: pre-wrap; }
+.autocomplete { position: relative; display: grid; }
+.autocomplete > * { grid-area: 1 / 1; }
+.autocomplete-suggestion { pointer-events: none; padding: 9px; color: var(--muted); white-space: pre-wrap; border: 1px solid transparent; }
+.autocomplete textarea { background: transparent; min-height: 8rem; }
+.notifications { display: flex; flex-direction: column; gap: 12px; }
+.notification { background: var(--secondary); border-radius: 6px; padding: 12px; }
+.notification p { margin: 4px 0 0; }
+.row.spread { justify-content: space-between; }
+.thumb { width: 5rem; height: 5rem; object-fit: cover; border-radius: 6px; }
+
+/* ai-e2e-next chat examples (human-in-the-loop, tool-approval, resume, persistence, reasoning, sources, data-ui-parts, dynamic-tools) */
+.e2e-chat { display: flex; flex-direction: column; gap: 12px; max-width: 42rem; }
+.e2e-chat h1 { font-size: 1.25rem; margin: 0; }
+/* whitespace: pre-wrap only on text parts (<MessageParts> emits template whitespace between parts) */
+.e2e-chat .text-part { white-space: pre-wrap; }
+.e2e-chat .message-row { display: flex; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.e2e-chat .message-role { font-weight: 500; min-width: 3rem; }
+.e2e-chat .message-body { flex: 1; min-width: 0; }
+.e2e-chat .reasoning-part { font-style: italic; color: var(--muted); margin-bottom: 12px; }
+.e2e-chat .text-part, .e2e-chat .reasoning-part { font-family: inherit; font-size: 1em; }
+.e2e-chat .code, .e2e-chat .code-block { font-family: ui-monospace, monospace; font-size: 0.85em; background: var(--secondary); padding: 2px 4px; }
+.e2e-chat .code-block { padding: 8px; border-radius: 4px; overflow: auto; }
+.e2e-chat .source-link { font-size: 0.85em; font-weight: 700; }
+.e2e-chat .weather-data { border: 2px solid red; padding: 2px; border-radius: 4px; display: inline-block; min-width: 180px; }
+.e2e-chat .font-semibold { font-weight: 600; }
+.e2e-chat .text-green { color: #1a7f37; }
+.e2e-chat .text-red { color: #cf222e; }
+.e2e-chat button.outline { background: transparent; color: inherit; border-color: var(--primary); margin-top: 8px; }
+.e2e-chat button.danger { background: #cf222e; border-color: #cf222e; }
+.e2e-chat .chat-input { display: flex; gap: 8px; position: sticky; bottom: 16px; }
+.e2e-chat .chat-input input { flex: 1; box-shadow: 0 4px 12px rgb(0 0 0 / 0.15); }
+.e2e-chat .code { white-space: pre-wrap; }

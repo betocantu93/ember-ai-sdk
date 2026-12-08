@@ -1,36 +1,61 @@
 # ember-ai-sdk
 
-[Short description of the addon.]
+The [AI SDK UI](https://ai-sdk.dev/docs/ai-sdk-ui) layer for Ember: `Chat` (useChat), `Completion`
+(useCompletion) and `StructuredObject` (useObject) with granular tracked state, plus `<MessageParts>` to
+render message parts with typed components (generative UI).
 
-## Compatibility
+It is built on the framework-agnostic [`ai`](https://www.npmjs.com/package/ai) package, the same way
+`@ai-sdk/svelte`, `@ai-sdk/vue` and `@ai-sdk/angular` are.
 
-- Ember.js v5.8 or above
-- Embroider or ember-auto-import v2
+**Docs and live examples:** https://betocantu93.github.io/ember-ai-sdk/
 
-## Installation
+## Install
 
+```sh
+pnpm add ember-ai-sdk ai
 ```
-ember install ember-ai-sdk
-```
+
+Requires `ember-source` >= 6.8 and an Embroider/Vite (v2 addon) build.
 
 ## Usage
 
-[Longer description of how to use the addon in apps.]
+```gts
+import Component from "@glimmer/component";
+import { tracked } from "@glimmer/tracking";
+import { useChat, MessageParts } from "ember-ai-sdk";
 
-> TODO: Document the package's public API.
->
-> For each public api (including components, helpers, modifiers, and other apis) include:
->
-> - The import path for a consumer (e.g. `import MyAddonsComponent from 'my-addon/components/my-addons-component'`)
-> - What it does
-> - Parameters/options
-> - Return value
-> - Example usage
+export default class MyChat extends Component {
+  @tracked input = "";
+  chat = useChat(this); // POSTs to /api/chat; stops when the component is destroyed
 
-## Contributing
+  update = (event: Event) =>
+    (this.input = (event.target as HTMLInputElement).value);
 
-See the [Contributing](CONTRIBUTING.md) guide for details.
+  send = (event: SubmitEvent) => {
+    event.preventDefault();
+    this.chat.sendMessage({ text: this.input });
+    this.input = "";
+  };
+
+  <template>
+    {{#each this.chat.messages key="id" as |message|}}
+      <MessageParts @message={{message}} @chat={{this.chat}} />
+    {{/each}}
+    <form {{on "submit" this.send}}>
+      <input value={{this.input}} {{on "input" this.update}} />
+    </form>
+  </template>
+}
+```
+
+- `chat.messages`, `chat.status`, `chat.error` are tracked; a streamed token re-renders only the text of
+  the part it belongs to.
+- `sendMessage`, `regenerate`, `stop`, `resumeStream`, `addToolOutput`, `addToolApprovalResponse`,
+  `clearError` come from `AbstractChat` unchanged.
+- `<MessageParts @components={{parts}}>` renders each part type (`text`, `reasoning`, `tool-<name>`,
+  `data-<name>`, `file`, `source-url`, ...) with your component; `PartSignature<MyMessage, 'tool-getWeather'>`
+  types `@part`.
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE.md).
+Apache-2.0. Ports code, tests and examples from [vercel/ai](https://github.com/vercel/ai) (Apache-2.0).
