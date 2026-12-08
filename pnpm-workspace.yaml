@@ -1,0 +1,15 @@
+packages:
+  - packages/ember-ai-sdk
+  - examples/*
+  - docs
+  - tests/playwright
+
+allowBuilds:
+  esbuild: false
+
+# https://github.com/emberjs/rfcs/pull/907
+# addons should not be bad citizens of the ecosystem
+autoInstallPeers: false
+
+# true isolation: an undeclared dependency is an error
+resolvePeersFromWorkspaceRoot: false

@@ -1,0 +1,149 @@
+{
+  "name": "ember-ai-sdk",
+  "version": "0.0.0",
+  "description": "The AI SDK UI layer for Ember: Chat, Completion and StructuredObject with granular tracked state, and components for rendering message parts (generative UI). Built on the `ai` package.",
+  "keywords": [
+    "ember-addon",
+    "ai",
+    "ai-sdk",
+    "vercel",
+    "llm",
+    "chat",
+    "useChat",
+    "streaming",
+    "generative-ui"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/betocantu93/ember-ai-sdk.git",
+    "directory": "packages/ember-ai-sdk"
+  },
+  "license": "Apache-2.0",
+  "author": "ember-ai-sdk contributors",
+  "imports": {
+    "#src/*": "./src/*"
+  },
+  "exports": {
+    ".": {
+      "types": "./declarations/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./chat": {
+      "types": "./declarations/chat.d.ts",
+      "default": "./dist/chat.js"
+    },
+    "./completion": {
+      "types": "./declarations/completion.d.ts",
+      "default": "./dist/completion.js"
+    },
+    "./structured-object": {
+      "types": "./declarations/structured-object.d.ts",
+      "default": "./dist/structured-object.js"
+    },
+    "./context": {
+      "types": "./declarations/context.d.ts",
+      "default": "./dist/context.js"
+    },
+    "./use": {
+      "types": "./declarations/use.d.ts",
+      "default": "./dist/use.js"
+    },
+    "./message-parts": {
+      "types": "./declarations/components/message-parts.d.ts",
+      "default": "./dist/components/message-parts.js"
+    },
+    "./addon-main.js": "./addon-main.cjs"
+  },
+  "files": [
+    "addon-main.cjs",
+    "declarations",
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "rollup --config",
+    "format": "prettier . --cache --write",
+    "lint": "concurrently \"pnpm:lint:*(!fix)\" --names \"lint:\" --prefixColors auto",
+    "lint:fix": "concurrently \"pnpm:lint:*:fix\" --names \"fix:\" --prefixColors auto && pnpm run format",
+    "lint:format": "prettier . --cache --check",
+    "lint:js": "eslint .",
+    "lint:js:fix": "eslint . --fix",
+    "lint:publish": "pnpm build && publint run --level error",
+    "lint:types": "ember-tsc --noEmit",
+    "prepack": "rollup --config",
+    "start": "vite dev",
+    "test": "vite build --mode=development --out-dir dist-tests && testem --file testem.cjs ci --port 0"
+  },
+  "dependencies": {
+    "@ai-sdk/provider-utils": "^5.0.88",
+    "@embroider/addon-shim": "^1.11.0",
+    "ai": "^7.1.1",
+    "decorator-transforms": "^2.4.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.3",
+    "@babel/eslint-parser": "^8.1.2",
+    "@babel/plugin-transform-typescript": "^8.1.3",
+    "@babel/runtime": "^8.1.3",
+    "@ember/app-tsconfig": "^2.1.0",
+    "@ember/library-tsconfig": "^3.0.0",
+    "@ember/test-helpers": "^5.8.0",
+    "@ember/test-waiters": "^4.1.2",
+    "@embroider/addon-dev": "^8.6.0",
+    "@embroider/compat": "^4.1.29",
+    "@embroider/core": "^4.6.10",
+    "@embroider/macros": "^1.21.4",
+    "@embroider/vite": "^1.8.1",
+    "@eslint/js": "^10.0.1",
+    "@glimmer/component": "^2.2.1",
+    "@glint/ember-tsc": "^1.14.4",
+    "@glint/template": "^1.11.1",
+    "@glint/tsserver-plugin": "^2.7.17",
+    "@rollup/plugin-babel": "^7.1.0",
+    "@types/qunit": "^2.19.14",
+    "babel-plugin-ember-template-compilation": "^4.0.2",
+    "concurrently": "^10.0.7",
+    "ember-page-title": "^9.1.0",
+    "ember-qunit": "^9.2.1",
+    "ember-source": "^7.4.1",
+    "ember-strict-application-resolver": "^0.1.1",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-ember": "^13.11.5",
+    "eslint-plugin-import-x": "^4.18.1",
+    "eslint-plugin-n": "^18.5.0",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "prettier-plugin-ember-template-tag": "^2.1.8",
+    "publint": "^0.3.25",
+    "qunit": "^3.0.0",
+    "qunit-dom": "^3.6.0",
+    "rollup": "^4.68.8",
+    "testem": "^3.21.5",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.3.8",
+    "zod": "^4.6.7"
+  },
+  "ember": {
+    "edition": "octane"
+  },
+  "ember-addon": {
+    "version": 2,
+    "type": "addon",
+    "main": "addon-main.cjs",
+    "app-js": {}
+  },
+  "type": "module",
+  "sideEffects": [
+    "./tests/**"
+  ],
+  "peerDependencies": {
+    "@glimmer/component": ">= 2.0.0",
+    "ember-source": ">= 6.8.0"
+  },
+  "homepage": "https://betocantu93.github.io/ember-ai-sdk/",
+  "bugs": {
+    "url": "https://github.com/betocantu93/ember-ai-sdk/issues"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "ember-ai-sdk-monorepo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "ember-ai-sdk: the AI SDK UI layer (useChat, useCompletion, useObject) for Ember, built on the framework-agnostic `ai` package",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/betocantu93/ember-ai-sdk.git"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "pnpm --filter ember-ai-sdk build",
+    "dev": "concurrently \"pnpm --filter ember-ai-sdk start\" \"pnpm --filter ember-examples dev\" --names addon,examples --prefixColors auto",
+    "docs:dev": "pnpm --filter docs dev",
+    "docs:build": "pnpm --filter docs build",
+    "docs:preview": "pnpm --filter docs preview",
+    "lint": "pnpm --filter ember-ai-sdk lint && pnpm parity:check",
+    "test": "pnpm --filter ember-ai-sdk test",
+    "test:e2e": "pnpm build && pnpm --filter playwright test",
+    "parity:check": "node scripts/parity.mjs --check"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  },
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">= 22.12"
+  }
+}
