@@ -9,9 +9,18 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { z } from 'zod/v4';
 import { createAIContext, useObject } from '#src/index.ts';
-import { createTestServer, setupTestServer, TestResponseController } from '../helpers/test-server.ts';
+import {
+  createTestServer,
+  setupTestServer,
+  TestResponseController,
+} from '../helpers/test-server.ts';
 import { fn, waitFor, check } from '../helpers/expect.ts';
-import { effectScope, str, stringify, watchSync } from '../helpers/completion-object-helpers.ts';
+import {
+  effectScope,
+  str,
+  stringify,
+  watchSync,
+} from '../helpers/completion-object-helpers.ts';
 
 const server = createTestServer({
   '/api/use-object': {},
@@ -44,11 +53,23 @@ class TestUseObjectComponent extends Component {
       <div data-testid="loading">{{str this.structuredObject.loading}}</div>
       <div data-testid="object">{{stringify this.structuredObject.object}}</div>
       <div data-testid="error">{{str this.structuredObject.error}}</div>
-      <button data-testid="submit-button" type="button" {{on "click" (curry this.structuredObject.submit "test-input")}}>
+      <button
+        data-testid="submit-button"
+        type="button"
+        {{on "click" (curry this.structuredObject.submit "test-input")}}
+      >
         Generate
       </button>
-      <button data-testid="stop-button" type="button" {{on "click" this.structuredObject.stop}}>Stop</button>
-      <button data-testid="clear-button" type="button" {{on "click" this.structuredObject.clear}}>Clear</button>
+      <button
+        data-testid="stop-button"
+        type="button"
+        {{on "click" this.structuredObject.stop}}
+      >Stop</button>
+      <button
+        data-testid="clear-button"
+        type="button"
+        {{on "click" this.structuredObject.clear}}
+      >Clear</button>
       <div data-testid="on-error-result">{{str this.onErrorResult}}</div>
       <div data-testid="on-finish-calls">{{stringify this.onFinishCalls}}</div>
     </div>
@@ -57,7 +78,10 @@ class TestUseObjectComponent extends Component {
 
 /** TestUseObjectCustomTransportComponent.vue */
 interface CustomTransportSignature {
-  Args: { headers?: Record<string, string> | Headers; credentials?: RequestCredentials };
+  Args: {
+    headers?: Record<string, string> | Headers;
+    credentials?: RequestCredentials;
+  };
 }
 class TestUseObjectCustomTransportComponent extends Component<CustomTransportSignature> {
   structuredObject = useObject(this, {
@@ -72,11 +96,23 @@ class TestUseObjectCustomTransportComponent extends Component<CustomTransportSig
       <div data-testid="loading">{{str this.structuredObject.loading}}</div>
       <div data-testid="object">{{stringify this.structuredObject.object}}</div>
       <div data-testid="error">{{str this.structuredObject.error}}</div>
-      <button data-testid="submit-button" type="button" {{on "click" (curry this.structuredObject.submit "test-input")}}>
+      <button
+        data-testid="submit-button"
+        type="button"
+        {{on "click" (curry this.structuredObject.submit "test-input")}}
+      >
         Generate
       </button>
-      <button data-testid="stop-button" type="button" {{on "click" this.structuredObject.stop}}>Stop</button>
-      <button data-testid="clear-button" type="button" {{on "click" this.structuredObject.clear}}>Clear</button>
+      <button
+        data-testid="stop-button"
+        type="button"
+        {{on "click" this.structuredObject.stop}}
+      >Stop</button>
+      <button
+        data-testid="clear-button"
+        type="button"
+        {{on "click" this.structuredObject.clear}}
+      >Clear</button>
     </div>
   </template>
 }
@@ -85,7 +121,11 @@ const byTestId = (id: string) => `[data-testid="${id}"]`;
 const textOf = (id: string) => find(byTestId(id))?.textContent ?? '';
 
 /** `await expect(promise).rejects.toThrow()` */
-async function assertRejects(assert: Assert, promise: Promise<unknown>, message: string) {
+async function assertRejects(
+  assert: Assert,
+  promise: Promise<unknown>,
+  message: string,
+) {
   try {
     await promise;
     assert.ok(false, `${message} should reject`);
@@ -113,12 +153,23 @@ module('text stream', function (hooks) {
       });
 
       test('should render stream', async function (assert) {
-        await waitFor(() => check(textOf('object').includes(JSON.stringify({ content: 'Hello, world!' }))));
-        assert.dom(byTestId('object')).includesText(JSON.stringify({ content: 'Hello, world!' }));
+        await waitFor(() =>
+          check(
+            textOf('object').includes(
+              JSON.stringify({ content: 'Hello, world!' }),
+            ),
+          ),
+        );
+        assert
+          .dom(byTestId('object'))
+          .includesText(JSON.stringify({ content: 'Hello, world!' }));
       });
 
       test("should send 'test' to the API", async function (assert) {
-        assert.strictEqual(await server.calls[0]!.requestBodyJson, 'test-input');
+        assert.strictEqual(
+          await server.calls[0]!.requestBodyJson,
+          'test-input',
+        );
       });
 
       test('should not have an error', async function (assert) {
@@ -174,7 +225,11 @@ module('text stream', function (hooks) {
       assert.dom(byTestId('loading')).hasText('false');
 
       // this should not be consumed any more:
-      await assertRejects(assert, controller.write('ello, world!"}'), 'controller.write');
+      await assertRejects(
+        assert,
+        controller.write('ello, world!"}'),
+        'controller.write',
+      );
       await assertRejects(assert, controller.close(), 'controller.close');
 
       // should only show start of object:
@@ -197,7 +252,11 @@ module('text stream', function (hooks) {
 
       await click(byTestId('clear-button'));
 
-      await assertRejects(assert, controller.write('ello, world!"}'), 'controller.write');
+      await assertRejects(
+        assert,
+        controller.write('ello, world!"}'),
+        'controller.write',
+      );
       await assertRejects(assert, controller.close(), 'controller.close');
 
       await waitFor(() => {
@@ -236,8 +295,12 @@ module('text stream', function (hooks) {
 
         await click(byTestId('submit-button'));
 
-        const expected = JSON.stringify([{ object: { content: 'Hello, world!' }, error: undefined }]);
-        await waitFor(() => check(textOf('on-finish-calls').includes(expected)));
+        const expected = JSON.stringify([
+          { object: { content: 'Hello, world!' }, error: undefined },
+        ]);
+        await waitFor(() =>
+          check(textOf('on-finish-calls').includes(expected)),
+        );
         assert.dom(byTestId('on-finish-calls')).includesText(expected);
       });
 
@@ -249,7 +312,9 @@ module('text stream', function (hooks) {
 
         await click(byTestId('submit-button'));
 
-        await waitFor(() => check(textOf('on-finish-calls').includes('ZodError')));
+        await waitFor(() =>
+          check(textOf('on-finish-calls').includes('ZodError')),
+        );
         assert.dom(byTestId('on-finish-calls')).includesText('ZodError');
       });
     });
@@ -262,8 +327,16 @@ module('text stream', function (hooks) {
 
       await click(byTestId('submit-button'));
 
-      await waitFor(() => check(textOf('object').includes(JSON.stringify({ content: 'Hello, world!' }))));
-      assert.dom(byTestId('object')).includesText(JSON.stringify({ content: 'Hello, world!' }));
+      await waitFor(() =>
+        check(
+          textOf('object').includes(
+            JSON.stringify({ content: 'Hello, world!' }),
+          ),
+        ),
+      );
+      assert
+        .dom(byTestId('object'))
+        .includesText(JSON.stringify({ content: 'Hello, world!' }));
 
       await click(byTestId('clear-button'));
 
@@ -302,7 +375,11 @@ module('text stream', function (hooks) {
           type: 'stream-chunks',
           chunks: ['{ ', '"content": "Hello, ', 'world', '!"', '}'],
         };
-        await render(<template><TestUseObjectCustomTransportComponent @headers={{headers}} /></template>);
+        await render(
+          <template>
+            <TestUseObjectCustomTransportComponent @headers={{headers}} />
+          </template>,
+        );
 
         await click(byTestId('submit-button'));
         await waitFor(() => check(server.calls.length > 0));
@@ -319,11 +396,13 @@ module('text stream', function (hooks) {
     const contentTypeCases = [
       {
         name: 'a plain record',
-        headers: { 'Content-Type': 'text/plain' } as Record<string, string> | Headers,
+        headers: { 'Content-Type': 'text/plain' } as
+          Record<string, string> | Headers,
       },
       {
         name: 'a Headers instance',
-        headers: new Headers({ 'Content-Type': 'text/plain' }) as Record<string, string> | Headers,
+        headers: new Headers({ 'Content-Type': 'text/plain' }) as
+          Record<string, string> | Headers,
       },
     ];
     for (const { name, headers } of contentTypeCases) {
@@ -332,7 +411,11 @@ module('text stream', function (hooks) {
           type: 'stream-chunks',
           chunks: ['{ ', '"content": "Hello, ', 'world', '!"', '}'],
         };
-        await render(<template><TestUseObjectCustomTransportComponent @headers={{headers}} /></template>);
+        await render(
+          <template>
+            <TestUseObjectCustomTransportComponent @headers={{headers}} />
+          </template>,
+        );
 
         await click(byTestId('submit-button'));
         await waitFor(() => check(server.calls.length > 0));
@@ -348,7 +431,11 @@ module('text stream', function (hooks) {
         type: 'stream-chunks',
         chunks: ['{ ', '"content": "Authenticated ', 'content', '!"', '}'],
       };
-      await render(<template><TestUseObjectCustomTransportComponent @credentials="include" /></template>);
+      await render(
+        <template>
+          <TestUseObjectCustomTransportComponent @credentials="include" />
+        </template>,
+      );
 
       await click(byTestId('submit-button'));
       await waitFor(() => check(server.calls.length > 0));
@@ -449,7 +536,9 @@ module('cancellation', function (hooks) {
     await result.stop();
 
     if (!requests[1]!.signal.aborted) {
-      requests[1]!.controller.enqueue(new TextEncoder().encode('{"content":"unexpected"}'));
+      requests[1]!.controller.enqueue(
+        new TextEncoder().encode('{"content":"unexpected"}'),
+      );
       requests[1]!.controller.close();
     }
 

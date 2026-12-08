@@ -1,11 +1,28 @@
 import type { FlexibleSchema, InferSchema } from 'ai';
-import { StructuredObject, type StructuredObjectOptions } from './structured-object.ts';
+import {
+  StructuredObject,
+  type StructuredObjectOptions,
+} from './structured-object.ts';
 
-export { Chat, EmberChatState, type ChatInit, type CreateUIMessage, type UIMessage } from './chat.ts';
+export {
+  Chat,
+  EmberChatState,
+  type ChatInit,
+  type CreateUIMessage,
+  type UIMessage,
+} from './chat.ts';
 export { Completion, type CompletionOptions } from './completion.ts';
-export { StructuredObject, type StructuredObjectOptions } from './structured-object.ts';
+export {
+  StructuredObject,
+  type StructuredObjectOptions,
+} from './structured-object.ts';
 export { AIContext, createAIContext } from './context.ts';
-export { useChat, useCompletion, useObject, experimental_useObject } from './use.ts';
+export {
+  useChat,
+  useCompletion,
+  useObject,
+  experimental_useObject,
+} from './use.ts';
 export {
   default as MessageParts,
   type MessagePartsSignature,

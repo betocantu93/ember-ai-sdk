@@ -3,7 +3,10 @@
 import type { UIMessage } from 'ai';
 import { Chat, useChat, type ChatInit } from '#src/index.ts';
 
-type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
+type Equal<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
+    ? true
+    : false;
 function expectTrue<_T extends true>(): void {}
 
 const options = {

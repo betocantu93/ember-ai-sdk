@@ -29,7 +29,11 @@ export default class TestChatTextStreamComponent extends Component {
         <div data-testid="message-{{idx}}">{{messageLabel m}}</div>
       {{/each}}
 
-      <button type="button" data-testid="do-append" {{on "click" this.append}}></button>
+      <button
+        type="button"
+        data-testid="do-append"
+        {{on "click" this.append}}
+      ></button>
 
       <div data-testid="on-finish-calls">{{stringify this.onFinishCalls}}</div>
     </div>

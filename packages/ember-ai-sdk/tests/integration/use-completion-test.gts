@@ -6,9 +6,17 @@ import { render, fillIn, triggerEvent, find } from '@ember/test-helpers';
 import { on } from '@ember/modifier';
 import Component from '@glimmer/component';
 import { useCompletion } from '#src/index.ts';
-import { createTestServer, setupTestServer, TestResponseController } from '../helpers/test-server.ts';
+import {
+  createTestServer,
+  setupTestServer,
+  TestResponseController,
+} from '../helpers/test-server.ts';
 import { waitFor, check } from '../helpers/expect.ts';
-import { effectScope, formatChunk, str } from '../helpers/completion-object-helpers.ts';
+import {
+  effectScope,
+  formatChunk,
+  str,
+} from '../helpers/completion-object-helpers.ts';
 
 const server = createTestServer({
   '/api/completion': {},
@@ -66,7 +74,11 @@ async function typeAndEnter(text: string) {
 
 /** `waitFor(() => expect(screen.getByTestId(id)).toHaveTextContent(text))` */
 async function waitForText(testId: string, text: string) {
-  await waitFor(() => check(find(`[data-testid="${testId}"]`)?.textContent?.includes(text) === true));
+  await waitFor(() =>
+    check(
+      find(`[data-testid="${testId}"]`)?.textContent?.includes(text) === true,
+    ),
+  );
 }
 
 module('initial completion', function (hooks) {
@@ -200,7 +212,9 @@ module('stream data stream', function (hooks) {
       assert.dom('[data-testid="loading"]').hasText('true');
 
       void controller.write(formatChunk({ type: 'text-start', id: '0' }));
-      void controller.write(formatChunk({ type: 'text-delta', id: '0', delta: 'Hello' }));
+      void controller.write(
+        formatChunk({ type: 'text-delta', id: '0', delta: 'Hello' }),
+      );
       void controller.write(formatChunk({ type: 'text-end', id: '0' }));
       void controller.close();
 
@@ -218,7 +232,9 @@ module('stream data stream', function (hooks) {
       await typeAndEnter('hi');
 
       // `findByTestId` + `toHaveTextContent('false')`: wait for the request to fail
-      await waitFor(() => check(find('[data-testid="error"]')?.textContent !== ''));
+      await waitFor(() =>
+        check(find('[data-testid="error"]')?.textContent !== ''),
+      );
       assert.dom('[data-testid="loading"]').hasText('false');
     });
   });

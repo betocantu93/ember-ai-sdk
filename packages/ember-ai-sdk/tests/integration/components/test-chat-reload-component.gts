@@ -26,9 +26,17 @@ export default class TestChatReloadComponent extends Component {
         <div data-testid="message-{{idx}}">{{messageLabel m}}</div>
       {{/each}}
 
-      <button type="button" data-testid="do-append" {{on "click" this.append}}></button>
+      <button
+        type="button"
+        data-testid="do-append"
+        {{on "click" this.append}}
+      ></button>
 
-      <button type="button" data-testid="do-regenerate" {{on "click" this.regenerate}}></button>
+      <button
+        type="button"
+        data-testid="do-regenerate"
+        {{on "click" this.regenerate}}
+      ></button>
     </div>
   </template>
 }

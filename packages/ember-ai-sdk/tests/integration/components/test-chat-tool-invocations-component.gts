@@ -6,7 +6,8 @@ import { isStaticToolUIPart, type UIMessage } from 'ai';
 import { Chat } from '#src/index.ts';
 import { eq, getText, stringify } from '../../helpers/chat-ui-helpers.ts';
 
-const toolParts = (message: UIMessage) => message.parts.filter(isStaticToolUIPart);
+const toolParts = (message: UIMessage) =>
+  message.parts.filter(isStaticToolUIPart);
 
 export default class TestChatToolInvocationsComponent extends Component {
   chat = new Chat({});
@@ -43,7 +44,11 @@ export default class TestChatToolInvocationsComponent extends Component {
         </div>
       {{/each}}
 
-      <button type="button" data-testid="do-append" {{on "click" this.append}}></button>
+      <button
+        type="button"
+        data-testid="do-append"
+        {{on "click" this.append}}
+      ></button>
     </div>
   </template>
 }

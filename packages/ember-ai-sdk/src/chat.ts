@@ -8,7 +8,11 @@ import {
   type CreateUIMessage,
   type UIMessage,
 } from 'ai';
-import { patchMessage, toPlain, toReactiveMessage } from './reactive-message.ts';
+import {
+  patchMessage,
+  toPlain,
+  toReactiveMessage,
+} from './reactive-message.ts';
 
 export type { CreateUIMessage, UIMessage };
 
@@ -54,12 +58,16 @@ export class EmberChatState<
   constructor(messages: UI_MESSAGE[] = [], throttleWaitMs?: number) {
     this.#messages = [...messages];
     this.#throttleWaitMs =
-      throttleWaitMs != null && Number.isFinite(throttleWaitMs) && throttleWaitMs > 0
+      throttleWaitMs != null &&
+      Number.isFinite(throttleWaitMs) &&
+      throttleWaitMs > 0
         ? throttleWaitMs
         : undefined;
     // built directly (not through #publish, which reads then writes tracked state) so a Chat can
     // be created during render, e.g. in a getter
-    this.published = trackedArray(this.#messages.map((message) => toReactiveMessage(message)));
+    this.published = trackedArray(
+      this.#messages.map((message) => toReactiveMessage(message)),
+    );
     this.#sources = [...this.#messages];
   }
 
@@ -84,21 +92,18 @@ export class EmberChatState<
     for (let index = 0; index < messages.length; index++) {
       if (messages[index] !== previous[index]) this.#dirty.add(index);
     }
-    this.#flush();
+    this.#schedule();
   }
 
-  // Structural changes (push, pop, set) publish at once, so the published list always has the
-  // same messages, in the same order, as the internal one. Only in-place content updates of a
-  // message (`replaceMessage`, i.e. streaming) are throttled.
   pushMessage = (message: UI_MESSAGE) => {
     this.#messages.push(message);
     this.#dirty.add(this.#messages.length - 1);
-    this.#flush();
+    this.#schedule();
   };
 
   popMessage = () => {
     this.#messages.pop();
-    this.#flush();
+    this.#schedule();
   };
 
   replaceMessage = (index: number, message: UI_MESSAGE) => {
@@ -112,6 +117,11 @@ export class EmberChatState<
   /** Whether the published messages have every update (false while a throttled update waits). */
   get synced(): boolean {
     return !this.#pending && this.#dirty.size === 0;
+  }
+
+  /** Publish pending (throttled) updates now. */
+  flush(): void {
+    if (this.#active) this.#flush();
   }
 
   /** Stop publishing (called when the owner of a `useChat` is destroyed). */
@@ -153,8 +163,14 @@ export class EmberChatState<
       clearTimeout(this.#timeout);
       this.#timeout = undefined;
     }
-    this.#pending = false;
-    this.#publish();
+    if (
+      this.#pending ||
+      this.#dirty.size > 0 ||
+      this.#sources.length !== this.#messages.length
+    ) {
+      this.#pending = false;
+      this.#publish();
+    }
   }
 
   #publish(): void {
@@ -169,7 +185,8 @@ export class EmberChatState<
     for (let index = 0; index < source.length; index++) {
       const message = source[index]!;
       const current = published[index];
-      const changed = this.#dirty.has(index) || this.#sources[index] !== message;
+      const changed =
+        this.#dirty.has(index) || this.#sources[index] !== message;
       if (current === undefined) {
         next[index] = toReactiveMessage(message);
       } else if (!changed) {
@@ -204,13 +221,23 @@ export class EmberChatState<
  * streams, one part at a time. Use `useChat(this, init)` to stop the chat when its owner is
  * destroyed.
  */
-export class Chat<UI_MESSAGE extends UIMessage = UIMessage> extends AbstractChat<UI_MESSAGE> {
+export class Chat<
+  UI_MESSAGE extends UIMessage = UIMessage,
+> extends AbstractChat<UI_MESSAGE> {
   #state: EmberChatState<UI_MESSAGE>;
 
   constructor({ throttle, ...init }: ChatInit<UI_MESSAGE> = {}) {
     const state = new EmberChatState<UI_MESSAGE>(init.messages, throttle);
     super({ ...init, state });
     this.#state = state;
+
+    // regenerate() is the one AbstractChat method that reads the public `messages` (by the
+    // internal index): publish pending throttled updates first so both lists agree
+    const regenerate = this.regenerate;
+    this.regenerate = (options) => {
+      state.flush();
+      return regenerate(options);
+    };
 
     const dispose = this.dispose;
     /** Stops active work, releases the transport and stops updating the UI. */
@@ -221,6 +248,16 @@ export class Chat<UI_MESSAGE extends UIMessage = UIMessage> extends AbstractChat
   }
 
   /** The messages, as reactive objects. Treat them as read-only; assign `chat.messages` to change them. */
+  /**
+   * Stop updating the UI and abort the active request, without closing the transport (it may be
+   * shared). `useChat` calls this when its parent is destroyed; `dispose()` also closes the
+   * transport.
+   */
+  detach(): void {
+    this.#state.dispose();
+    void this.stop();
+  }
+
   override get messages(): UI_MESSAGE[] {
     return this.#state.published;
   }

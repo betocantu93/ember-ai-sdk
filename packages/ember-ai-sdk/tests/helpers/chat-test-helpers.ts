@@ -14,7 +14,8 @@ export function createFileList(...files: File[]): FileList {
   input.setAttribute('type', 'file');
   input.setAttribute('name', 'file-upload');
   input.multiple = true;
-  const fileList = Object.create(input.files) as FileList & Record<number, File>;
+  const fileList = Object.create(input.files) as FileList &
+    Record<number, File>;
   for (let i = 0; i < files.length; i++) {
     fileList[i] = files[i]!;
   }
@@ -57,15 +58,20 @@ export function strictMatches(actual: unknown, expected: unknown): boolean {
     }
     // no prototype check: reactive messages and parts are `trackedObject` proxies, whose
     // prototype is `TrackedObject.prototype` (DESIGN.md section 3, a deliberate difference)
-    if (actual === null || typeof actual !== 'object' || Array.isArray(actual)) return false;
+    if (actual === null || typeof actual !== 'object' || Array.isArray(actual))
+      return false;
     const expectedKeys = Object.keys(expected).sort();
     const actualKeys = Object.keys(actual).sort();
     if (expectedKeys.join('\0') !== actualKeys.join('\0')) return false;
     return expectedKeys.every((key) =>
-      strictMatches((actual as Record<string, unknown>)[key], (expected as Record<string, unknown>)[key]),
+      strictMatches(
+        (actual as Record<string, unknown>)[key],
+        (expected as Record<string, unknown>)[key],
+      ),
     );
   }
-  if (typeof expected === 'number' && Number.isNaN(expected)) return Number.isNaN(actual);
+  if (typeof expected === 'number' && Number.isNaN(expected))
+    return Number.isNaN(actual);
   return actual === expected;
 }
 
@@ -85,7 +91,12 @@ function show(value: unknown): unknown {
 }
 
 /** `expect(actual).toStrictEqual(expected)` / `toMatchInlineSnapshot(...)`. */
-export function assertStrictMatches(assert: Assert, actual: unknown, expected: unknown, message?: string): void {
+export function assertStrictMatches(
+  assert: Assert,
+  actual: unknown,
+  expected: unknown,
+  message?: string,
+): void {
   const ok = strictMatches(actual, expected);
   assert.pushResult({
     result: ok,
@@ -122,7 +133,11 @@ export async function waitForMatch(
 }
 
 /** `expect(mock).toHaveBeenCalledExactlyOnceWith(...args)` (vitest `equals`, so `toEqual` semantics). */
-export function assertCalledExactlyOnceWith(assert: Assert, mock: Mock, ...args: unknown[]): void {
+export function assertCalledExactlyOnceWith(
+  assert: Assert,
+  mock: Mock,
+  ...args: unknown[]
+): void {
   assert.strictEqual(mock.mock.calls.length, 1, 'called exactly once');
   const call = mock.mock.calls[0] ?? [];
   const ok = matches(call, args);

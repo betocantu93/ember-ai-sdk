@@ -9,7 +9,13 @@ export function conversation(count: number): UIMessage[] {
   return Array.from({ length: count }, (_, index) => ({
     id: `m${index}`,
     role: index % 2 === 0 ? ('user' as const) : ('assistant' as const),
-    parts: [{ type: 'text' as const, text: `message ${index}`, state: 'done' as const }],
+    parts: [
+      {
+        type: 'text' as const,
+        text: `message ${index}`,
+        state: 'done' as const,
+      },
+    ],
   }));
 }
 

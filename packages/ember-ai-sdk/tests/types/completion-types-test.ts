@@ -6,7 +6,10 @@
 // never called: the test bundle imports this file, and calling `complete` would send requests.
 import type { CompletionRequestOptions } from 'ai';
 import { Completion, useCompletion } from '#src/index.ts';
-import { assertType, type Equal } from '../helpers/completion-object-helpers.ts';
+import {
+  assertType,
+  type Equal,
+} from '../helpers/completion-object-helpers.ts';
 
 type TestBody = {
   model: 'fast' | 'smart';
@@ -19,7 +22,10 @@ export function completionSvelteTypes() {
   });
 
   assertType<
-    Equal<Parameters<typeof typedCompletion.complete>[1], CompletionRequestOptions<TestBody> | undefined>
+    Equal<
+      Parameters<typeof typedCompletion.complete>[1],
+      CompletionRequestOptions<TestBody> | undefined
+    >
   >();
 
   void typedCompletion.complete('prompt', { body: { model: 'smart' } });
@@ -43,7 +49,12 @@ function createTypedCompletion(parent: object) {
     body: { model: 'fast' },
   });
 
-  assertType<Equal<Parameters<typeof complete>[1], CompletionRequestOptions<TestBody> | undefined>>();
+  assertType<
+    Equal<
+      Parameters<typeof complete>[1],
+      CompletionRequestOptions<TestBody> | undefined
+    >
+  >();
 
   void complete('prompt', { body: { model: 'smart' } });
   void complete('prompt', {
@@ -68,5 +79,6 @@ assertType<Equal<ReturnType<typeof createUntypedCompletion>, void>>();
 // sanity checks of the helper itself
 // @ts-expect-error - Equal is false for different types
 assertType<Equal<string, number>>();
+type MaybeOptions = CompletionRequestOptions<TestBody> | undefined;
 // @ts-expect-error - Equal distinguishes `T` from `T | undefined`
-assertType<Equal<CompletionRequestOptions<TestBody>, CompletionRequestOptions<TestBody> | undefined>>();
+assertType<Equal<CompletionRequestOptions<TestBody>, MaybeOptions>>();

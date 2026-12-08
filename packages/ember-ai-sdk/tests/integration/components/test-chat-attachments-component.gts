@@ -49,7 +49,12 @@ export default class TestChatAttachmentsComponent extends Component {
       </div>
 
       <form data-testid="chat-form" {{on "submit" this.submit}}>
-        <input type="file" multiple data-testid="file-input" {{on "change" this.selectFiles}} />
+        <input
+          type="file"
+          multiple
+          data-testid="file-input"
+          {{on "change" this.selectFiles}}
+        />
         <input
           value={{this.input}}
           disabled={{this.isLoading}}

@@ -33,7 +33,11 @@ export default class TestChatInitMessages extends Component {
         <div data-testid="message-{{idx}}">{{messageLabel m}}</div>
       {{/each}}
 
-      <button type="button" data-testid="do-append" {{on "click" this.append}}></button>
+      <button
+        type="button"
+        data-testid="do-append"
+        {{on "click" this.append}}
+      ></button>
     </div>
   </template>
 }

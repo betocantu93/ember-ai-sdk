@@ -28,7 +28,10 @@ export function textOf(id: string): string | null | undefined {
  * `setupTestComponent(TestComponent)`: render the component before each test of the module.
  * Call after `setupRenderingTest(hooks)`; teardown (upstream `cleanup()`) is done by it.
  */
-export function setupTestComponent(hooks: NestedHooks, TestComponent: object): void {
+export function setupTestComponent(
+  hooks: NestedHooks,
+  TestComponent: object,
+): void {
   hooks.beforeEach(async function () {
     await render(TestComponent);
   });
@@ -46,7 +49,10 @@ export function createFileList(...files: File[]): FileList {
  * (`triggerEvent(input, 'change', { files })` only accepts an array, which it installs as
  * `input.files` as is; `chat.sendMessage({ files })` needs a real `FileList`.)
  */
-export async function upload(selector: string, ...files: File[]): Promise<void> {
+export async function upload(
+  selector: string,
+  ...files: File[]
+): Promise<void> {
   const input = find(selector) as HTMLInputElement;
   input.files = createFileList(...files);
   await triggerEvent(input, 'change');
@@ -65,7 +71,9 @@ export function errorText(error: unknown): string {
 
 /** The text parts of a message, joined. */
 export function getText(message: UIMessage | undefined): string | undefined {
-  return message?.parts.map((part) => (part.type === 'text' ? part.text : '')).join('');
+  return message?.parts
+    .map((part) => (part.type === 'text' ? part.text : ''))
+    .join('');
 }
 
 /** `{{ m.role === 'user' ? 'User: ' : 'AI: ' }} {{ text }}` */
@@ -105,25 +113,49 @@ export interface FakeClock {
 export function useFakeTimers(): FakeClock {
   let now = 0;
   let nextId = 1;
-  const timers = new Map<number, { at: number; callback: (...args: unknown[]) => void; args: unknown[] }>();
+  const timers = new Map<
+    number,
+    { at: number; callback: (...args: unknown[]) => void; args: unknown[] }
+  >();
 
-  globalThis.setTimeout = ((callback: (...args: unknown[]) => void, delay?: number, ...args: unknown[]) => {
+  globalThis.setTimeout = ((
+    callback: (...args: unknown[]) => void,
+    delay?: number,
+    ...args: unknown[]
+  ) => {
     const id = nextId++;
-    timers.set(id, { at: now + Math.max(0, Number(delay) || 0), callback, args });
+    timers.set(id, {
+      at: now + Math.max(0, Number(delay) || 0),
+      callback,
+      args,
+    });
     return id;
   }) as unknown as typeof setTimeout;
-  globalThis.clearTimeout = ((id: number | undefined) => {
+  globalThis.clearTimeout = (id: number | undefined) => {
     if (id != null) timers.delete(id);
-  }) as unknown as typeof clearTimeout;
+  };
 
   return {
     async advanceTimersByTimeAsync(ms: number) {
       const target = now + ms;
       for (;;) {
         await tick();
-        let next: [number, { at: number; callback: (...args: unknown[]) => void; args: unknown[] }] | undefined;
+        let next:
+          | [
+              number,
+              {
+                at: number;
+                callback: (...args: unknown[]) => void;
+                args: unknown[];
+              },
+            ]
+          | undefined;
         for (const entry of timers) {
-          if (entry[1].at <= target && (next === undefined || entry[1].at < next[1].at)) next = entry;
+          if (
+            entry[1].at <= target &&
+            (next === undefined || entry[1].at < next[1].at)
+          )
+            next = entry;
         }
         if (next === undefined) break;
         timers.delete(next[0]);
@@ -142,7 +174,9 @@ export function useFakeTimers(): FakeClock {
 }
 
 /** Upstream `waitForCondition`: poll a condition for up to 100 ticks, without advancing timers. */
-export async function waitForCondition(condition: () => boolean): Promise<void> {
+export async function waitForCondition(
+  condition: () => boolean,
+): Promise<void> {
   for (let index = 0; index < 100; index++) {
     await Promise.resolve();
     await tick();

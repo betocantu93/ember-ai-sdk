@@ -17,7 +17,9 @@ const reactiveValues = new WeakSet<object>();
 
 /** Whether a value is a reactive message or part created by this module. */
 export function isReactive(value: unknown): boolean {
-  return typeof value === 'object' && value !== null && reactiveValues.has(value);
+  return (
+    typeof value === 'object' && value !== null && reactiveValues.has(value)
+  );
 }
 
 function isPlainObject(value: unknown): value is AnyRecord {
@@ -47,14 +49,20 @@ export function toPlain<T>(value: T): T {
 
 function sameValue(a: unknown, b: unknown): boolean {
   if (a === b) return true;
-  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (
+    typeof a !== 'object' ||
+    typeof b !== 'object' ||
+    a === null ||
+    b === null
+  )
+    return false;
   return isDeepEqualData(a, b);
 }
 
 function toReactivePart(part: Part): Part {
   if (isReactive(part)) return part;
   const reactive = trackedObject(toPlain(part) as AnyRecord) as unknown as Part;
-  reactiveValues.add(reactive as object);
+  reactiveValues.add(reactive);
   return reactive;
 }
 
@@ -71,11 +79,18 @@ export function toReactiveMessage<M extends UIMessage>(message: M): M {
 
 function partKey(part: Part): string {
   const record = part as AnyRecord;
-  return `${String(record['type'])}:${String(record['toolCallId'] ?? record['id'] ?? '')}`;
+  const id = record['toolCallId'] ?? record['id'];
+  return `${String(record['type'])}:${typeof id === 'string' ? id : ''}`;
 }
 
 /** Write only the keys of `target` that differ from `source`, and remove keys `source` lacks. */
-function patchRecord(target: AnyRecord, source: AnyRecord, skip?: string): void {
+function patchRecord(
+  targetRecord: object,
+  sourceRecord: object,
+  skip?: string,
+): void {
+  const target = targetRecord as AnyRecord;
+  const source = sourceRecord as AnyRecord;
   for (const key of Object.keys(source)) {
     if (key === skip) continue;
     const next = source[key];
@@ -97,7 +112,7 @@ function patchParts(target: Part[], source: readonly Part[]): void {
     const next = source[i]!;
     if (current === next) continue;
     if (partKey(current) === partKey(next)) {
-      patchRecord(current as AnyRecord, next as AnyRecord);
+      patchRecord(current, next);
     } else {
       target[i] = toReactivePart(next);
     }
@@ -113,10 +128,13 @@ function patchParts(target: Part[], source: readonly Part[]): void {
  * Patch a reactive message in place so it equals `source`. Returns false when the ids differ
  * (the caller replaces the slot instead).
  */
-export function patchMessage<M extends UIMessage>(target: M, source: M): boolean {
+export function patchMessage<M extends UIMessage>(
+  target: M,
+  source: M,
+): boolean {
   if (target === source) return true;
   if (target.id !== source.id) return false;
-  patchRecord(target as AnyRecord, source as AnyRecord, 'parts');
+  patchRecord(target, source, 'parts');
   patchParts(target.parts, source.parts);
   return true;
 }

@@ -7,13 +7,18 @@ import { setupRenderingTest } from 'ember-qunit';
 import { render, settled } from '@ember/test-helpers';
 import { concat } from '@ember/helper';
 import { Chat, MessageParts } from '#src/index.ts';
-import { createTestServer, setupTestServer, TestResponseController } from '../helpers/test-server.ts';
+import {
+  createTestServer,
+  setupTestServer,
+  TestResponseController,
+} from '../helpers/test-server.ts';
 import { conversation, formatChunk, Probes } from '../helpers/stream.ts';
 import { waitFor, check } from '../helpers/expect.ts';
 
 const server = createTestServer({ '/api/chat': {} });
 
-const textOf = (part: { type: string }): string => ('text' in part ? String(part.text) : '');
+const textOf = (part: { type: string }): string =>
+  'text' in part ? String(part.text) : '';
 
 const MESSAGES = 200;
 const TOKENS = 500;
@@ -28,18 +33,28 @@ module('Performance | streaming render granularity', function (hooks) {
       const p = probes.probe;
       const chat = new Chat({ messages: conversation(MESSAGES), throttle });
       const controller = new TestResponseController();
-      server.urls['/api/chat'].response = { type: 'controlled-stream', controller };
+      server.urls['/api/chat'].response = {
+        type: 'controlled-stream',
+        controller,
+      };
 
       await render(
         <template>
           <div id="list" data-count={{p "list" chat.messages.length}}>
             {{#each chat.messages key="id" as |message|}}
-              <div class="message" data-id={{message.id}} data-role={{p "role" message.role}}>
+              <div
+                class="message"
+                data-id={{message.id}}
+                data-role={{p "role" message.role}}
+              >
                 <MessageParts @message={{message}} as |part|>
                   {{part.type}}
                 </MessageParts>
                 {{#each message.parts as |part|}}
-                  <span class="probe" hidden>{{p (concat "text:" message.id) (textOf part)}}</span>
+                  <span class="probe" hidden>{{p
+                      (concat "text:" message.id)
+                      (textOf part)
+                    }}</span>
                 {{/each}}
               </div>
             {{/each}}
@@ -47,7 +62,11 @@ module('Performance | streaming render granularity', function (hooks) {
           <span id="status">{{chat.status}}</span>
         </template>,
       );
-      assert.strictEqual(probes.get('role'), MESSAGES, 'every message rendered once');
+      assert.strictEqual(
+        probes.get('role'),
+        MESSAGES,
+        'every message rendered once',
+      );
 
       const sending = chat.sendMessage({ text: 'stream please' });
       await waitFor(() => check(chat.status === 'submitted'));
@@ -64,10 +83,14 @@ module('Performance | streaming render granularity', function (hooks) {
       });
 
       const started = performance.now();
-      await controller.write(formatChunk({ type: 'start', messageId: 'streaming' }));
+      await controller.write(
+        formatChunk({ type: 'start', messageId: 'streaming' }),
+      );
       await controller.write(formatChunk({ type: 'text-start', id: '0' }));
       for (let i = 0; i < TOKENS; i++) {
-        await controller.write(formatChunk({ type: 'text-delta', id: '0', delta: `t${i} ` }));
+        await controller.write(
+          formatChunk({ type: 'text-delta', id: '0', delta: `t${i} ` }),
+        );
         if (i % 50 === 0) await settled();
       }
       await controller.write(formatChunk({ type: 'text-end', id: '0' }));
@@ -78,35 +101,64 @@ module('Performance | streaming render granularity', function (hooks) {
       observer.disconnect();
 
       const streaming = document.querySelector('[data-id="streaming"]')!;
-      assert.ok(streaming.textContent!.includes(`t${TOKENS - 1}`), 'the whole answer rendered');
+      assert.ok(
+        streaming.textContent.includes(`t${TOKENS - 1}`),
+        'the whole answer rendered',
+      );
 
       // the list re-rendered for the appended assistant message only
-      assert.strictEqual(probes.get('list'), 1, 'list length evaluated once (one new message)');
-      assert.strictEqual(probes.get('role'), 1, 'only the new message row rendered');
+      assert.strictEqual(
+        probes.get('list'),
+        1,
+        'list length evaluated once (one new message)',
+      );
+      assert.strictEqual(
+        probes.get('role'),
+        1,
+        'only the new message row rendered',
+      );
       for (let i = 0; i < MESSAGES; i++) {
         if (probes.get(`text:m${i}`) !== 0) {
-          assert.ok(false, `text of earlier message m${i} re-evaluated ${probes.get(`text:m${i}`)} times`);
+          assert.ok(
+            false,
+            `text of earlier message m${i} re-evaluated ${probes.get(`text:m${i}`)} times`,
+          );
         }
       }
       const outside = records.filter((record) => {
-        const node = record.target instanceof Element ? record.target : record.target.parentElement;
+        const node =
+          record.target instanceof Element
+            ? record.target
+            : record.target.parentElement;
         // the list itself changes once: the new row is inserted and data-count goes up by one
-        return !(streaming.contains(node) || record.target === document.querySelector('#list'));
+        return !(
+          streaming.contains(node) ||
+          record.target === document.querySelector('#list')
+        );
       });
       assert.strictEqual(
         outside.length,
         0,
         `no DOM mutation outside the streaming message ${outside
-          .map((r) => `${r.type}:${(r.target as Element).outerHTML?.slice(0, 80) ?? r.target.textContent}`)
+          .map(
+            (r) =>
+              `${r.type}:${(r.target as Element).outerHTML?.slice(0, 80) ?? r.target.textContent}`,
+          )
           .join(', ')}`,
       );
 
       const textEvaluations = probes.get('text:streaming');
-      assert.ok(textEvaluations >= 1, `streaming text evaluated ${textEvaluations} times`);
+      assert.ok(
+        textEvaluations >= 1,
+        `streaming text evaluated ${textEvaluations} times`,
+      );
       if (throttle === undefined) {
-        assert.ok(textEvaluations <= TOKENS + 2, 'at most one text update per token');
+        assert.ok(
+          textEvaluations <= TOKENS + 2,
+          'at most one text update per token',
+        );
       }
-      // eslint-disable-next-line no-console
+
       console.log(
         `[perf] throttle=${throttle ?? 'none'}: ${TOKENS} tokens over ${MESSAGES} messages in ${elapsed.toFixed(0)}ms, ` +
           `${textEvaluations} text updates, ${records.length} DOM mutations (all inside the streaming message)`,

@@ -21,7 +21,9 @@
     "parity:check": "node scripts/parity.mjs --check"
   },
   "devDependencies": {
-    "concurrently": "^10.0.7"
+    "concurrently": "^10.0.7",
+    "content-tag": "^4.3.0",
+    "typescript": "~6.0.3"
   },
   "packageManager": "pnpm@10.28.0",
   "engines": {

@@ -5,7 +5,11 @@ import { render } from '@ember/test-helpers';
 import Component from '@glimmer/component';
 import type Owner from '@ember/owner';
 import { Completion, useCompletion } from '#src/index.ts';
-import { createTestServer, setupTestServer, TestResponseController } from '../helpers/test-server.ts';
+import {
+  createTestServer,
+  setupTestServer,
+  TestResponseController,
+} from '../helpers/test-server.ts';
 import { fn, waitFor, check } from '../helpers/expect.ts';
 import { formatChunk } from '../helpers/completion-object-helpers.ts';
 
@@ -236,7 +240,9 @@ module('synchronization', function (hooks) {
       ],
     };
 
-    const { completion1, completion2 } = await renderSynchronization(crypto.randomUUID());
+    const { completion1, completion2 } = await renderSynchronization(
+      crypto.randomUUID(),
+    );
 
     await completion1.complete('hi');
 
@@ -251,7 +257,9 @@ module('synchronization', function (hooks) {
       controller,
     };
 
-    const { completion1, completion2 } = await renderSynchronization(crypto.randomUUID());
+    const { completion1, completion2 } = await renderSynchronization(
+      crypto.randomUUID(),
+    );
 
     const completionOperation = completion1.complete('hi');
 
@@ -261,7 +269,9 @@ module('synchronization', function (hooks) {
     });
 
     void controller.write(formatChunk({ type: 'text-start', id: '0' }));
-    void controller.write(formatChunk({ type: 'text-delta', id: '0', delta: 'Hello' }));
+    void controller.write(
+      formatChunk({ type: 'text-delta', id: '0', delta: 'Hello' }),
+    );
     void controller.write(formatChunk({ type: 'text-end', id: '0' }));
     await waitFor(() => {
       check(completion1.completion === 'Hello', 'completion1.completion');

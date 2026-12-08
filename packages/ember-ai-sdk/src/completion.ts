@@ -6,7 +6,11 @@ import {
   type CompletionRequestOptions,
   type UseCompletionOptions,
 } from 'ai';
-import { createAIContext, type AIContext, type CompletionStore } from './context.ts';
+import {
+  createAIContext,
+  type AIContext,
+  type CompletionStore,
+} from './context.ts';
 
 export type CompletionOptions<BODY extends object = object> = Readonly<
   UseCompletionOptions<BODY> & {
@@ -35,7 +39,9 @@ export class Completion<BODY extends object = object> {
     this.#api = options.api ?? '/api/completion';
     this.#id = options.id ?? generateId();
     this.#streamProtocol = options.streamProtocol ?? 'data';
-    this.#store = (options.context ?? createAIContext()).completions.get(this.#id);
+    this.#store = (options.context ?? createAIContext()).completions.get(
+      this.#id,
+    );
     // like React (SWR) and Vue: the first instance with an id sets the initial completion,
     // later ones read the shared value (writing it here would also update state during render)
     if (!this.#store.initialized) {
@@ -101,7 +107,10 @@ export class Completion<BODY extends object = object> {
     this.input = (event.target as HTMLInputElement | HTMLTextAreaElement).value;
   };
 
-  #triggerRequest = async (prompt: string, options?: CompletionRequestOptions<BODY>) => {
+  #triggerRequest = async (
+    prompt: string,
+    options?: CompletionRequestOptions<BODY>,
+  ) => {
     return callCompletionApi({
       api: this.#api,
       prompt,

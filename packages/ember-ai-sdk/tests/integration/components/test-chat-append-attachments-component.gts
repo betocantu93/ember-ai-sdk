@@ -33,7 +33,11 @@ export default class TestChatAppendAttachmentsComponent extends Component {
         {{stringify this.chat.messages 2}}
       </div>
 
-      <button type="button" data-testid="do-append" {{on "click" this.append}}></button>
+      <button
+        type="button"
+        data-testid="do-append"
+        {{on "click" this.append}}
+      ></button>
     </div>
   </template>
 }

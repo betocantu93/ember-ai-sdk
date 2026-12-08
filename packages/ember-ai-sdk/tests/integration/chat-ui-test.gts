@@ -2,9 +2,26 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { click, fillIn, find } from '@ember/test-helpers';
-import { createTestServer, setupTestServer, TestResponseController } from '../helpers/test-server.ts';
-import { any, assertMatches, check, matches, plain, waitFor } from '../helpers/expect.ts';
-import { formatChunk, setupTestComponent, testId, textOf, upload } from '../helpers/chat-ui-helpers.ts';
+import {
+  createTestServer,
+  setupTestServer,
+  TestResponseController,
+} from '../helpers/test-server.ts';
+import {
+  any,
+  assertMatches,
+  check,
+  matches,
+  plain,
+  waitFor,
+} from '../helpers/expect.ts';
+import {
+  formatChunk,
+  setupTestComponent,
+  testId,
+  textOf,
+  upload,
+} from '../helpers/chat-ui-helpers.ts';
 import TestChatAppendAttachmentsComponent from './components/test-chat-append-attachments-component.gts';
 import TestChatAttachmentsComponent from './components/test-chat-attachments-component.gts';
 import TestChatComponent from './components/test-chat-component.gts';
@@ -32,7 +49,10 @@ function parseTestId(id: string): unknown {
 
 /** `expect(actual).toStrictEqual(expected)` inside `waitFor` */
 function assertMatchesOrThrow(actual: unknown, expected: unknown): void {
-  check(matches(actual, expected), `${JSON.stringify(plain(actual))} does not match`);
+  check(
+    matches(actual, expected),
+    `${JSON.stringify(plain(actual))} does not match`,
+  );
 }
 
 /** `expect(screen.getByTestId(id)).toHaveTextContent(text)` (substring match on normalized text) */
@@ -93,7 +113,9 @@ module('prepareSubmitMessagesRequest', function (hooks) {
     });
 
     await findByTestId('message-1');
-    await waitFor(() => check(hasTextContent('message-1', 'AI: Hello, world.')));
+    await waitFor(() =>
+      check(hasTextContent('message-1', 'AI: Hello, world.')),
+    );
     assert.dom(testId('message-1')).includesText('AI: Hello, world.');
   });
 });
@@ -122,7 +144,9 @@ module('data protocol stream', function (hooks) {
     assert.dom(testId('message-0')).includesText('User: hi');
 
     await findByTestId('message-1');
-    await waitFor(() => check(hasTextContent('message-1', 'AI: Hello, world.')));
+    await waitFor(() =>
+      check(hasTextContent('message-1', 'AI: Hello, world.')),
+    );
     assert.dom(testId('message-1')).includesText('AI: Hello, world.');
   });
 
@@ -140,7 +164,9 @@ module('data protocol stream', function (hooks) {
     // expect(screen.getByTestId('message-0')).toHaveTextContent('User: hi');
 
     await findByTestId('error');
-    await waitFor(() => check(hasTextContent('error', 'AI_APICallError: Not found')));
+    await waitFor(() =>
+      check(hasTextContent('error', 'AI_APICallError: Not found')),
+    );
     assert.dom(testId('error')).includesText('AI_APICallError: Not found');
   });
 
@@ -159,7 +185,9 @@ module('data protocol stream', function (hooks) {
       });
 
       void controller.write(formatChunk({ type: 'text-start', id: '0' }));
-      void controller.write(formatChunk({ type: 'text-delta', id: '0', delta: 'Hello' }));
+      void controller.write(
+        formatChunk({ type: 'text-delta', id: '0', delta: 'Hello' }),
+      );
       void controller.write(formatChunk({ type: 'text-end', id: '0' }));
 
       await waitFor(() => {
@@ -188,7 +216,9 @@ module('data protocol stream', function (hooks) {
         await waitFor(() => check(hasTextContent('status', 'submitted')));
 
         void controller.write(formatChunk({ type: 'text-start', id: '0' }));
-        void controller.write(formatChunk({ type: 'text-delta', id: '0', delta: 'Hello' }));
+        void controller.write(
+          formatChunk({ type: 'text-delta', id: '0', delta: 'Hello' }),
+        );
 
         await waitFor(() => check(hasTextContent('status', 'streaming')));
 
@@ -198,7 +228,9 @@ module('data protocol stream', function (hooks) {
         });
         document.dispatchEvent(new Event('visibilitychange'));
 
-        void controller.write(formatChunk({ type: 'text-delta', id: '0', delta: ' world.' }));
+        void controller.write(
+          formatChunk({ type: 'text-delta', id: '0', delta: ' world.' }),
+        );
         void controller.write(formatChunk({ type: 'text-end', id: '0' }));
         void controller.close();
 
@@ -295,7 +327,9 @@ module('text stream', function (hooks) {
     assert.dom(testId('message-0')).includesText('User: hi');
 
     await findByTestId('message-1');
-    await waitFor(() => check(hasTextContent('message-1', 'AI: Hello, world.')));
+    await waitFor(() =>
+      check(hasTextContent('message-1', 'AI: Hello, world.')),
+    );
     assert.dom(testId('message-1')).includesText('AI: Hello, world.');
   });
 
@@ -321,7 +355,10 @@ module('text stream', function (hooks) {
         message: {
           id: any(String),
           role: 'assistant',
-          parts: [{ type: 'step-start' }, { text: 'Hello, world.', type: 'text', state: 'done' }],
+          parts: [
+            { type: 'step-start' },
+            { text: 'Hello, world.', type: 'text', state: 'done' },
+          ],
         },
         messages: [
           {
@@ -332,7 +369,10 @@ module('text stream', function (hooks) {
           {
             id: any(String),
             role: 'assistant',
-            parts: [{ type: 'step-start' }, { text: 'Hello, world.', type: 'text', state: 'done' }],
+            parts: [
+              { type: 'step-start' },
+              { text: 'Hello, world.', type: 'text', state: 'done' },
+            ],
           },
         ],
       },
@@ -380,7 +420,9 @@ module('regenerate', function (hooks) {
 
     await findByTestId('message-1');
     // wait for the first response to finish (upstream: userEvent.click awaits enough for it)
-    await waitFor(() => check(hasTextContent('message-1', 'AI: first response')));
+    await waitFor(() =>
+      check(hasTextContent('message-1', 'AI: first response')),
+    );
 
     // setup done, click reload:
     await click(testId('do-regenerate'));
@@ -410,7 +452,9 @@ module('regenerate', function (hooks) {
     });
 
     await findByTestId('message-1');
-    await waitFor(() => check(hasTextContent('message-1', 'AI: second response')));
+    await waitFor(() =>
+      check(hasTextContent('message-1', 'AI: second response')),
+    );
     assert.dom(testId('message-1')).includesText('AI: second response');
   });
 });
@@ -422,7 +466,9 @@ module('tool invocations', function (hooks) {
 
   test('should display partial tool call, tool call, and tool result', async function (assert) {
     const controller = new TestResponseController();
-    server.urls['/api/chat'].response = [{ type: 'controlled-stream', controller }];
+    server.urls['/api/chat'].response = [
+      { type: 'controlled-stream', controller },
+    ];
 
     await click(testId('do-append'));
 
@@ -606,9 +652,11 @@ module('tool invocations', function (hooks) {
         ),
       );
     });
-    assert.dom(testId('message-1')).includesText(
-      '{"type":"tool-test-tool","toolCallId":"tool-call-0","state":"output-available","input":{"testArg":"test-value"},"output":"test-result"}',
-    );
+    assert
+      .dom(testId('message-1'))
+      .includesText(
+        '{"type":"tool-test-tool","toolCallId":"tool-call-0","state":"output-available","input":{"testArg":"test-value"},"output":"test-result"}',
+      );
 
     void controller.write(formatChunk({ type: 'text-start', id: '0' }));
     void controller.write(
@@ -684,7 +732,9 @@ module('file attachments with data url', function (hooks) {
         role: 'assistant',
       },
     ];
-    await waitFor(() => assertMatchesOrThrow(parseTestId('messages'), expected));
+    await waitFor(() =>
+      assertMatchesOrThrow(parseTestId('messages'), expected),
+    );
     assertMatches(assert, parseTestId('messages'), expected);
   });
 
@@ -744,7 +794,9 @@ module('file attachments with data url', function (hooks) {
         ],
       },
     ];
-    await waitFor(() => assertMatchesOrThrow(parseTestId('messages'), expected));
+    await waitFor(() =>
+      assertMatchesOrThrow(parseTestId('messages'), expected),
+    );
     assertMatches(assert, parseTestId('messages'), expected);
   });
 });
@@ -803,7 +855,9 @@ module('file attachments with url', function (hooks) {
         ],
       },
     ];
-    await waitFor(() => assertMatchesOrThrow(parseTestId('messages'), expected));
+    await waitFor(() =>
+      assertMatchesOrThrow(parseTestId('messages'), expected),
+    );
     assertMatches(assert, parseTestId('messages'), expected);
   });
 });
@@ -867,7 +921,9 @@ module('attachments with empty submit', function (hooks) {
         ],
       },
     ];
-    await waitFor(() => assertMatchesOrThrow(parseTestId('messages'), expected));
+    await waitFor(() =>
+      assertMatchesOrThrow(parseTestId('messages'), expected),
+    );
     assertMatches(assert, parseTestId('messages'), expected);
   });
 });
@@ -924,7 +980,9 @@ module('should append message with attachments', function (hooks) {
         role: 'assistant',
       },
     ];
-    await waitFor(() => assertMatchesOrThrow(parseTestId('messages'), expected));
+    await waitFor(() =>
+      assertMatchesOrThrow(parseTestId('messages'), expected),
+    );
     assertMatches(assert, parseTestId('messages'), expected);
   });
 });
@@ -953,7 +1011,9 @@ module('init messages', function (hooks) {
     assert.dom(testId('message-2')).includesText('User: Hi.');
 
     await findByTestId('message-3');
-    await waitFor(() => check(hasTextContent('message-3', 'AI: Hello, world.')));
+    await waitFor(() =>
+      check(hasTextContent('message-3', 'AI: Hello, world.')),
+    );
     assert.dom(testId('message-3')).includesText('AI: Hello, world.');
   });
 });

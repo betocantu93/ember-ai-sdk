@@ -3,7 +3,11 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
 import { Chat } from '#src/index.ts';
-import { errorText, messageLabel, stringify } from '../../helpers/chat-ui-helpers.ts';
+import {
+  errorText,
+  messageLabel,
+  stringify,
+} from '../../helpers/chat-ui-helpers.ts';
 
 export default class TestChatComponent extends Component {
   @tracked onFinishCalls: unknown[] = [];
@@ -24,7 +28,11 @@ export default class TestChatComponent extends Component {
         <div data-testid="message-{{idx}}">{{messageLabel m}}</div>
       {{/each}}
 
-      <button type="button" data-testid="do-append" {{on "click" this.append}}></button>
+      <button
+        type="button"
+        data-testid="do-append"
+        {{on "click" this.append}}
+      ></button>
       <div data-testid="on-finish-calls">{{stringify this.onFinishCalls}}</div>
     </div>
   </template>

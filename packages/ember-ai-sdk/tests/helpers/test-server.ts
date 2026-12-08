@@ -7,17 +7,39 @@ type JsonBodyType = unknown;
 
 export type UrlResponse =
   | { type: 'json-value'; headers?: Record<string, string>; body: JsonBodyType }
-  | { type: 'stream-chunks'; headers?: Record<string, string>; chunks: Array<string> }
-  | { type: 'binary'; headers?: Record<string, string>; body: ArrayBuffer | Uint8Array }
+  | {
+      type: 'stream-chunks';
+      headers?: Record<string, string>;
+      chunks: Array<string>;
+    }
+  | {
+      type: 'binary';
+      headers?: Record<string, string>;
+      body: ArrayBuffer | Uint8Array;
+    }
   | { type: 'empty'; headers?: Record<string, string>; status?: number }
-  | { type: 'error'; headers?: Record<string, string>; status?: number; body?: string }
-  | { type: 'controlled-stream'; headers?: Record<string, string>; controller: TestResponseController }
+  | {
+      type: 'error';
+      headers?: Record<string, string>;
+      status?: number;
+      body?: string;
+    }
+  | {
+      type: 'controlled-stream';
+      headers?: Record<string, string>;
+      controller: TestResponseController;
+    }
   | undefined;
 
-type UrlResponseParameter = UrlResponse | UrlResponse[] | ((options: { callNumber: number }) => UrlResponse);
+type UrlResponseParameter =
+  | UrlResponse
+  | UrlResponse[]
+  | ((options: { callNumber: number }) => UrlResponse);
 
 export type UrlHandler = { response: UrlResponseParameter };
-export type UrlHandlers<URLS extends { [url: string]: { response?: UrlResponseParameter } }> = {
+export type UrlHandlers<
+  URLS extends { [url: string]: { response?: UrlResponseParameter } },
+> = {
   [url in keyof URLS]: UrlHandler;
 };
 
@@ -33,7 +55,9 @@ export class TestServerCall {
       .then((text) => JSON.parse(text) as unknown);
   }
   get requestBodyMultipart(): Promise<Record<string, any>> | null {
-    return this.#request.headers.get('content-type')?.startsWith('multipart/form-data')
+    return this.#request.headers
+      .get('content-type')
+      ?.startsWith('multipart/form-data')
       ? this.#request
           .clone()
           .formData()
@@ -100,20 +124,33 @@ function respond(response: UrlResponse, request: Request): Response {
         headers: { 'Content-Type': 'application/json', ...response.headers },
       });
     case 'stream-chunks':
-      return new Response(convertArrayToReadableStream(response.chunks).pipeThrough(new TextEncoderStream()), {
-        status: 200,
-        headers: { ...streamHeaders, ...response.headers },
-      });
+      return new Response(
+        convertArrayToReadableStream(response.chunks).pipeThrough(
+          new TextEncoderStream(),
+        ),
+        {
+          status: 200,
+          headers: { ...streamHeaders, ...response.headers },
+        },
+      );
     case 'controlled-stream':
       request.signal?.addEventListener('abort', () => {
-        response.controller.error(new DOMException('Aborted', 'AbortError')).catch(() => {});
+        response.controller
+          .error(new DOMException('Aborted', 'AbortError'))
+          .catch(() => {});
       });
-      return new Response(response.controller.stream.pipeThrough(new TextEncoderStream()), {
-        status: 200,
-        headers: { ...streamHeaders, ...response.headers },
-      });
+      return new Response(
+        response.controller.stream.pipeThrough(new TextEncoderStream()),
+        {
+          status: 200,
+          headers: { ...streamHeaders, ...response.headers },
+        },
+      );
     case 'binary':
-      return new Response(response.body as BodyInit, { status: 200, headers: response.headers });
+      return new Response(response.body as BodyInit, {
+        status: 200,
+        headers: response.headers,
+      });
     case 'error':
       return new Response(response.body ?? 'Error', {
         status: response.status ?? 500,
@@ -122,7 +159,9 @@ function respond(response: UrlResponse, request: Request): Response {
     case 'empty':
       return new Response(null, { status: response.status ?? 200 });
     default:
-      throw new Error(`Unknown response type: ${(response as { type: string }).type}`);
+      throw new Error(
+        `Unknown response type: ${(response as { type: string }).type}`,
+      );
   }
 }
 
@@ -131,9 +170,9 @@ function routeKey(url: string): string[] {
   return [parsed.href, parsed.origin + parsed.pathname, parsed.pathname];
 }
 
-export function createTestServer<URLS extends { [url: string]: { response?: UrlResponseParameter } }>(
-  routes: URLS,
-) {
+export function createTestServer<
+  URLS extends { [url: string]: { response?: UrlResponseParameter } },
+>(routes: URLS) {
   const originalRoutes = Object.fromEntries(
     Object.entries(routes).map(([url, handler]) => [url, handler.response]),
   );
@@ -145,15 +184,23 @@ export function createTestServer<URLS extends { [url: string]: { response?: UrlR
     for (const key of routeKey(url)) lookup.set(key, url);
   }
 
-  const handle = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
-    const request = new Request(input instanceof URL ? input.href : input, init);
+  const handle = async (
+    input: RequestInfo | URL,
+    init?: RequestInit,
+  ): Promise<Response> => {
+    const request = new Request(
+      input instanceof URL ? input.href : input,
+      init,
+    );
     const url = routeKey(request.url)
       .map((key) => lookup.get(key))
       .find((match) => match !== undefined);
     if (url === undefined) {
       return originalFetch!(input, init);
     }
-    const handler = (routes as unknown as Record<string, UrlHandler>)[url as string]!;
+    const handler = (routes as unknown as Record<string, UrlHandler>)[
+      url as string
+    ]!;
     const callNumber = calls.length;
     calls.push(new TestServerCall(request.clone()));
     const response =
@@ -171,11 +218,12 @@ export function createTestServer<URLS extends { [url: string]: { response?: UrlR
   const start = () => {
     if (originalFetch !== undefined) return;
     originalFetch = globalThis.fetch;
-    globalThis.fetch = handle as typeof fetch;
+    globalThis.fetch = handle;
   };
   const reset = () => {
     for (const [url, response] of Object.entries(originalRoutes)) {
-      (routes as unknown as Record<string, UrlHandler>)[url]!.response = response as UrlResponseParameter;
+      (routes as unknown as Record<string, UrlHandler>)[url]!.response =
+        response;
     }
     calls = [];
   };
@@ -201,7 +249,10 @@ export type TestServer = ReturnType<typeof createTestServer>;
  * QUnit counterpart of `@ai-sdk/test-server/with-vitest`: start before each test, reset and stop
  * after it.
  */
-export function setupTestServer(hooks: NestedHooks, server: { server: TestServer['server'] }): void {
+export function setupTestServer(
+  hooks: NestedHooks,
+  server: { server: TestServer['server'] },
+): void {
   hooks.beforeEach(() => server.server.start());
   hooks.afterEach(() => {
     server.server.stop();

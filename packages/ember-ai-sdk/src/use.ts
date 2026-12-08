@@ -17,7 +17,10 @@ import type { UIMessage } from 'ai';
 import { Chat, type ChatInit } from './chat.ts';
 import { Completion, type CompletionOptions } from './completion.ts';
 import { contextFor } from './context.ts';
-import { StructuredObject, type StructuredObjectOptions } from './structured-object.ts';
+import {
+  StructuredObject,
+  type StructuredObjectOptions,
+} from './structured-object.ts';
 
 function sharingContext(parent: object) {
   return contextFor(getOwner(parent) ?? parent);
@@ -28,7 +31,7 @@ export function useChat<UI_MESSAGE extends UIMessage = UIMessage>(
   init: ChatInit<UI_MESSAGE> = {},
 ): Chat<UI_MESSAGE> {
   const chat = new Chat<UI_MESSAGE>(init);
-  registerDestructor(parent, () => void chat.dispose());
+  registerDestructor(parent, () => chat.detach());
   return chat;
 }
 
@@ -44,7 +47,11 @@ export function useCompletion<BODY extends object = object>(
   return completion;
 }
 
-export function useObject<SCHEMA extends FlexibleSchema, RESULT = InferSchema<SCHEMA>, INPUT = unknown>(
+export function useObject<
+  SCHEMA extends FlexibleSchema,
+  RESULT = InferSchema<SCHEMA>,
+  INPUT = unknown,
+>(
   parent: object,
   options: StructuredObjectOptions<SCHEMA, RESULT>,
 ): StructuredObject<SCHEMA, RESULT, INPUT> {

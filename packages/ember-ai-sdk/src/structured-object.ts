@@ -13,9 +13,16 @@ import {
   type FlexibleSchema,
   type InferSchema,
 } from 'ai';
-import { createAIContext, type AIContext, type StructuredObjectStore } from './context.ts';
+import {
+  createAIContext,
+  type AIContext,
+  type StructuredObjectStore,
+} from './context.ts';
 
-export type StructuredObjectOptions<SCHEMA extends FlexibleSchema, RESULT = InferSchema<SCHEMA>> = {
+export type StructuredObjectOptions<
+  SCHEMA extends FlexibleSchema,
+  RESULT = InferSchema<SCHEMA>,
+> = {
   /**
    * The API endpoint. It should stream JSON that matches the schema as chunked text.
    */
@@ -184,7 +191,9 @@ export class StructuredObject<
       });
 
       if (!response.ok) {
-        throw new Error((await response.text()) || 'Failed to fetch the response.');
+        throw new Error(
+          (await response.text()) || 'Failed to fetch the response.',
+        );
       }
 
       if (response.body == null) {
@@ -227,7 +236,10 @@ export class StructuredObject<
 
               await this.#options.onFinish(
                 validationResult.success
-                  ? { object: validationResult.value as RESULT, error: undefined }
+                  ? {
+                      object: validationResult.value as RESULT,
+                      error: undefined,
+                    }
                   : { object: undefined, error: validationResult.error },
               );
             }
@@ -239,7 +251,8 @@ export class StructuredObject<
         return;
       }
 
-      const coalescedError = error instanceof Error ? error : new Error(String(error));
+      const coalescedError =
+        error instanceof Error ? error : new Error(String(error));
       if (this.#options.onError) {
         this.#options.onError(coalescedError);
       }

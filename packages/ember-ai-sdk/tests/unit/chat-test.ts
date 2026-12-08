@@ -17,8 +17,19 @@ import {
   type UIMessageChunk,
 } from 'ai';
 import { Chat } from '#src/index.ts';
-import { createTestServer, setupTestServer, TestResponseController } from '../helpers/test-server.ts';
-import { any, assertMatches, check, fn, objectContaining, waitFor } from '../helpers/expect.ts';
+import {
+  createTestServer,
+  setupTestServer,
+  TestResponseController,
+} from '../helpers/test-server.ts';
+import {
+  any,
+  assertMatches,
+  check,
+  fn,
+  objectContaining,
+  waitFor,
+} from '../helpers/expect.ts';
 import {
   assertCalledExactlyOnceWith,
   assertStrictMatches,
@@ -124,7 +135,9 @@ module('data protocol stream', function (hooks) {
       });
       await waitForMatch(assert, () => chat.status, 'submitted');
       void controller.write(formatChunk({ type: 'text-start', id: '0' }));
-      void controller.write(formatChunk({ type: 'text-delta', id: '0', delta: 'Hello' }));
+      void controller.write(
+        formatChunk({ type: 'text-delta', id: '0', delta: 'Hello' }),
+      );
       void controller.write(formatChunk({ type: 'text-end', id: '0' }));
       await waitForMatch(assert, () => chat.status, 'streaming');
       void controller.close();
@@ -335,7 +348,10 @@ module('text stream', function (hooks) {
         id: any(String),
         role: 'assistant',
         metadata: undefined,
-        parts: [{ type: 'step-start' }, { text: 'He', type: 'text', state: 'streaming' }],
+        parts: [
+          { type: 'step-start' },
+          { text: 'He', type: 'text', state: 'streaming' },
+        ],
       }),
       { strict: false },
     );
@@ -382,7 +398,10 @@ module('text stream', function (hooks) {
         id: any(String),
         role: 'assistant',
         metadata: undefined,
-        parts: [{ type: 'step-start' }, { text: 'Hello, world.', type: 'text', state: 'done' }],
+        parts: [
+          { type: 'step-start' },
+          { text: 'Hello, world.', type: 'text', state: 'done' },
+        ],
       },
       messages: [
         {
@@ -395,7 +414,10 @@ module('text stream', function (hooks) {
           id: any(String),
           role: 'assistant',
           metadata: undefined,
-          parts: [{ type: 'step-start' }, { text: 'Hello, world.', type: 'text', state: 'done' }],
+          parts: [
+            { type: 'step-start' },
+            { text: 'Hello, world.', type: 'text', state: 'done' },
+          ],
         },
       ],
     });
@@ -439,38 +461,47 @@ module('onToolCall', function (hooks) {
 
     const appendOperation = chat.sendMessage({ text: 'hi' });
 
-    await waitForMatch(assert, () => chat.messages.at(1)?.parts.filter(isStaticToolUIPart), [
-      {
-        state: 'input-available',
-        errorText: undefined,
-        rawInput: undefined,
-        toolCallId: 'tool-call-0',
-        type: 'tool-test-tool',
-        input: { testArg: 'test-value' },
-        output: undefined,
-        providerExecuted: undefined,
-        preliminary: undefined,
-        title: undefined,
-      },
-    ]);
+    await waitForMatch(
+      assert,
+      () => chat.messages.at(1)?.parts.filter(isStaticToolUIPart),
+      [
+        {
+          state: 'input-available',
+          errorText: undefined,
+          rawInput: undefined,
+          toolCallId: 'tool-call-0',
+          type: 'tool-test-tool',
+          input: { testArg: 'test-value' },
+          output: undefined,
+          providerExecuted: undefined,
+          preliminary: undefined,
+          title: undefined,
+        },
+      ],
+    );
 
     resolve();
     await appendOperation;
 
-    assertStrictMatches(assert, chat.messages.at(1)?.parts.filter(isStaticToolUIPart), [
-      {
-        state: 'output-available',
-        errorText: undefined,
-        rawInput: undefined,
-        toolCallId: 'tool-call-0',
-        type: 'tool-test-tool',
-        input: { testArg: 'test-value' },
-        output: 'test-tool-response: test-tool tool-call-0 {"testArg":"test-value"}',
-        providerExecuted: undefined,
-        preliminary: undefined,
-        title: undefined,
-      },
-    ]);
+    assertStrictMatches(
+      assert,
+      chat.messages.at(1)?.parts.filter(isStaticToolUIPart),
+      [
+        {
+          state: 'output-available',
+          errorText: undefined,
+          rawInput: undefined,
+          toolCallId: 'tool-call-0',
+          type: 'tool-test-tool',
+          input: { testArg: 'test-value' },
+          output:
+            'test-tool-response: test-tool tool-call-0 {"testArg":"test-value"}',
+          providerExecuted: undefined,
+          preliminary: undefined,
+          title: undefined,
+        },
+      ],
+    );
   });
 });
 
@@ -508,20 +539,24 @@ module('tool invocations', function (hooks) {
       }),
     );
 
-    await waitForMatch(assert, () => chat.messages.at(1)?.parts.filter(isStaticToolUIPart), [
-      {
-        state: 'input-streaming',
-        errorText: undefined,
-        rawInput: undefined,
-        toolCallId: 'tool-call-0',
-        type: 'tool-test-tool',
-        input: undefined,
-        output: undefined,
-        providerExecuted: undefined,
-        preliminary: undefined,
-        title: undefined,
-      },
-    ]);
+    await waitForMatch(
+      assert,
+      () => chat.messages.at(1)?.parts.filter(isStaticToolUIPart),
+      [
+        {
+          state: 'input-streaming',
+          errorText: undefined,
+          rawInput: undefined,
+          toolCallId: 'tool-call-0',
+          type: 'tool-test-tool',
+          input: undefined,
+          output: undefined,
+          providerExecuted: undefined,
+          preliminary: undefined,
+          title: undefined,
+        },
+      ],
+    );
 
     void controller.write(
       formatChunk({
@@ -531,20 +566,24 @@ module('tool invocations', function (hooks) {
       }),
     );
 
-    await waitForMatch(assert, () => chat.messages.at(1)?.parts.filter(isStaticToolUIPart), [
-      {
-        state: 'input-streaming',
-        errorText: undefined,
-        rawInput: '{"testArg":"t',
-        toolCallId: 'tool-call-0',
-        type: 'tool-test-tool',
-        input: { testArg: 't' },
-        output: undefined,
-        providerExecuted: undefined,
-        preliminary: undefined,
-        title: undefined,
-      },
-    ]);
+    await waitForMatch(
+      assert,
+      () => chat.messages.at(1)?.parts.filter(isStaticToolUIPart),
+      [
+        {
+          state: 'input-streaming',
+          errorText: undefined,
+          rawInput: '{"testArg":"t',
+          toolCallId: 'tool-call-0',
+          type: 'tool-test-tool',
+          input: { testArg: 't' },
+          output: undefined,
+          providerExecuted: undefined,
+          preliminary: undefined,
+          title: undefined,
+        },
+      ],
+    );
 
     void controller.write(
       formatChunk({
@@ -554,20 +593,24 @@ module('tool invocations', function (hooks) {
       }),
     );
 
-    await waitForMatch(assert, () => chat.messages.at(1)?.parts.filter(isStaticToolUIPart), [
-      {
-        state: 'input-streaming',
-        errorText: undefined,
-        rawInput: '{"testArg":"test-value"}}',
-        toolCallId: 'tool-call-0',
-        type: 'tool-test-tool',
-        input: { testArg: 'test-value' },
-        output: undefined,
-        providerExecuted: undefined,
-        preliminary: undefined,
-        title: undefined,
-      },
-    ]);
+    await waitForMatch(
+      assert,
+      () => chat.messages.at(1)?.parts.filter(isStaticToolUIPart),
+      [
+        {
+          state: 'input-streaming',
+          errorText: undefined,
+          rawInput: '{"testArg":"test-value"}}',
+          toolCallId: 'tool-call-0',
+          type: 'tool-test-tool',
+          input: { testArg: 'test-value' },
+          output: undefined,
+          providerExecuted: undefined,
+          preliminary: undefined,
+          title: undefined,
+        },
+      ],
+    );
 
     void controller.write(
       formatChunk({
@@ -578,20 +621,24 @@ module('tool invocations', function (hooks) {
       }),
     );
 
-    await waitForMatch(assert, () => chat.messages.at(1)?.parts.filter(isStaticToolUIPart), [
-      {
-        state: 'input-available',
-        errorText: undefined,
-        rawInput: undefined,
-        toolCallId: 'tool-call-0',
-        type: 'tool-test-tool',
-        input: { testArg: 'test-value' },
-        output: undefined,
-        providerExecuted: undefined,
-        preliminary: undefined,
-        title: undefined,
-      },
-    ]);
+    await waitForMatch(
+      assert,
+      () => chat.messages.at(1)?.parts.filter(isStaticToolUIPart),
+      [
+        {
+          state: 'input-available',
+          errorText: undefined,
+          rawInput: undefined,
+          toolCallId: 'tool-call-0',
+          type: 'tool-test-tool',
+          input: { testArg: 'test-value' },
+          output: undefined,
+          providerExecuted: undefined,
+          preliminary: undefined,
+          title: undefined,
+        },
+      ],
+    );
 
     void controller.write(
       formatChunk({
@@ -603,20 +650,24 @@ module('tool invocations', function (hooks) {
     void controller.close();
     await appendOperation;
 
-    assertStrictMatches(assert, chat.messages.at(1)?.parts.filter(isStaticToolUIPart), [
-      {
-        state: 'output-available',
-        errorText: undefined,
-        rawInput: undefined,
-        toolCallId: 'tool-call-0',
-        type: 'tool-test-tool',
-        input: { testArg: 'test-value' },
-        output: 'test-result',
-        providerExecuted: undefined,
-        preliminary: undefined,
-        title: undefined,
-      },
-    ]);
+    assertStrictMatches(
+      assert,
+      chat.messages.at(1)?.parts.filter(isStaticToolUIPart),
+      [
+        {
+          state: 'output-available',
+          errorText: undefined,
+          rawInput: undefined,
+          toolCallId: 'tool-call-0',
+          type: 'tool-test-tool',
+          input: { testArg: 'test-value' },
+          output: 'test-result',
+          providerExecuted: undefined,
+          preliminary: undefined,
+          title: undefined,
+        },
+      ],
+    );
   });
 
   test('should display partial tool call and tool result (when there is no tool call streaming)', async function (assert) {
@@ -637,20 +688,24 @@ module('tool invocations', function (hooks) {
       }),
     );
 
-    await waitForMatch(assert, () => chat.messages.at(1)?.parts.filter(isStaticToolUIPart), [
-      {
-        state: 'input-available',
-        errorText: undefined,
-        rawInput: undefined,
-        toolCallId: 'tool-call-0',
-        type: 'tool-test-tool',
-        input: { testArg: 'test-value' },
-        output: undefined,
-        providerExecuted: undefined,
-        preliminary: undefined,
-        title: undefined,
-      },
-    ]);
+    await waitForMatch(
+      assert,
+      () => chat.messages.at(1)?.parts.filter(isStaticToolUIPart),
+      [
+        {
+          state: 'input-available',
+          errorText: undefined,
+          rawInput: undefined,
+          toolCallId: 'tool-call-0',
+          type: 'tool-test-tool',
+          input: { testArg: 'test-value' },
+          output: undefined,
+          providerExecuted: undefined,
+          preliminary: undefined,
+          title: undefined,
+        },
+      ],
+    );
 
     void controller.write(
       formatChunk({
@@ -663,20 +718,24 @@ module('tool invocations', function (hooks) {
 
     await appendOperation;
 
-    assertStrictMatches(assert, chat.messages.at(1)?.parts.filter(isStaticToolUIPart), [
-      {
-        state: 'output-available',
-        errorText: undefined,
-        rawInput: undefined,
-        toolCallId: 'tool-call-0',
-        type: 'tool-test-tool',
-        input: { testArg: 'test-value' },
-        output: 'test-result',
-        providerExecuted: undefined,
-        preliminary: undefined,
-        title: undefined,
-      },
-    ]);
+    assertStrictMatches(
+      assert,
+      chat.messages.at(1)?.parts.filter(isStaticToolUIPart),
+      [
+        {
+          state: 'output-available',
+          errorText: undefined,
+          rawInput: undefined,
+          toolCallId: 'tool-call-0',
+          type: 'tool-test-tool',
+          input: { testArg: 'test-value' },
+          output: 'test-result',
+          providerExecuted: undefined,
+          preliminary: undefined,
+          title: undefined,
+        },
+      ],
+    );
   });
 
   test('should update tool call to result when addToolOutput is called', async function (assert) {
@@ -696,20 +755,24 @@ module('tool invocations', function (hooks) {
       text: 'hi',
     });
 
-    await waitForMatch(assert, () => chat.messages.at(1)?.parts.filter(isStaticToolUIPart), [
-      {
-        state: 'input-available',
-        errorText: undefined,
-        rawInput: undefined,
-        toolCallId: 'tool-call-0',
-        type: 'tool-test-tool',
-        input: { testArg: 'test-value' },
-        output: undefined,
-        providerExecuted: undefined,
-        preliminary: undefined,
-        title: undefined,
-      },
-    ]);
+    await waitForMatch(
+      assert,
+      () => chat.messages.at(1)?.parts.filter(isStaticToolUIPart),
+      [
+        {
+          state: 'input-available',
+          errorText: undefined,
+          rawInput: undefined,
+          toolCallId: 'tool-call-0',
+          type: 'tool-test-tool',
+          input: { testArg: 'test-value' },
+          output: undefined,
+          providerExecuted: undefined,
+          preliminary: undefined,
+          title: undefined,
+        },
+      ],
+    );
 
     void chat.addToolOutput({
       tool: 'test-tool',
@@ -717,20 +780,24 @@ module('tool invocations', function (hooks) {
       output: 'test-result',
     });
 
-    await waitForMatch(assert, () => chat.messages.at(1)?.parts.filter(isStaticToolUIPart), [
-      {
-        state: 'output-available',
-        errorText: undefined,
-        rawInput: undefined,
-        toolCallId: 'tool-call-0',
-        type: 'tool-test-tool',
-        input: { testArg: 'test-value' },
-        output: 'test-result',
-        providerExecuted: undefined,
-        preliminary: undefined,
-        title: undefined,
-      },
-    ]);
+    await waitForMatch(
+      assert,
+      () => chat.messages.at(1)?.parts.filter(isStaticToolUIPart),
+      [
+        {
+          state: 'output-available',
+          errorText: undefined,
+          rawInput: undefined,
+          toolCallId: 'tool-call-0',
+          type: 'tool-test-tool',
+          input: { testArg: 'test-value' },
+          output: 'test-result',
+          providerExecuted: undefined,
+          preliminary: undefined,
+          title: undefined,
+        },
+      ],
+    );
   });
 });
 
@@ -859,7 +926,11 @@ module('file attachments with data url', function (hooks) {
       ),
     });
 
-    assertStrictMatches(assert, chat.messages, imageAttachmentMessages('Message with image attachment'));
+    assertStrictMatches(
+      assert,
+      chat.messages,
+      imageAttachmentMessages('Message with image attachment'),
+    );
 
     assertStrictMatches(
       assert,
@@ -908,7 +979,11 @@ module('file attachments with url', function (hooks) {
       ),
     });
 
-    assertStrictMatches(assert, chat.messages, imageAttachmentMessages('Message with image attachment'));
+    assertStrictMatches(
+      assert,
+      chat.messages,
+      imageAttachmentMessages('Message with image attachment'),
+    );
 
     assertStrictMatches(
       assert,
@@ -958,9 +1033,17 @@ module('file attachments with empty text content', function (hooks) {
 
     // (upstream: flushSync(); the tracked state is already current)
 
-    assertStrictMatches(assert, chat.messages, imageAttachmentMessages(undefined));
+    assertStrictMatches(
+      assert,
+      chat.messages,
+      imageAttachmentMessages(undefined),
+    );
 
-    assertStrictMatches(assert, await server.calls[0]!.requestBodyJson, imageAttachmentRequestBody(undefined));
+    assertStrictMatches(
+      assert,
+      await server.calls[0]!.requestBodyJson,
+      imageAttachmentRequestBody(undefined),
+    );
   });
 });
 
@@ -1064,57 +1147,60 @@ module('reload', function (hooks) {
   });
 });
 
-module('test sending additional fields during message submission', function (hooks) {
-  setupTestServer(hooks, server);
-  let chat: Chat;
+module(
+  'test sending additional fields during message submission',
+  function (hooks) {
+    setupTestServer(hooks, server);
+    let chat: Chat;
 
-  hooks.beforeEach(() => {
-    chat = new Chat({
-      generateId: mockId(),
-    });
-  });
-
-  test('should send metadata with the message', async function (assert) {
-    server.urls['/api/chat'].response = {
-      type: 'stream-chunks',
-      chunks: ['0:"first response"\n'],
-    };
-
-    await chat.sendMessage({
-      role: 'user',
-      metadata: { test: 'example' },
-      parts: [{ text: 'hi', type: 'text' }],
+    hooks.beforeEach(() => {
+      chat = new Chat({
+        generateId: mockId(),
+      });
     });
 
-    assertMatches(
-      assert,
-      chat.messages.at(0),
-      objectContaining({
+    test('should send metadata with the message', async function (assert) {
+      server.urls['/api/chat'].response = {
+        type: 'stream-chunks',
+        chunks: ['0:"first response"\n'],
+      };
+
+      await chat.sendMessage({
         role: 'user',
-      }),
-    );
+        metadata: { test: 'example' },
+        parts: [{ text: 'hi', type: 'text' }],
+      });
 
-    assertStrictMatches(assert, await server.calls[0]!.requestBodyJson, {
-      id: 'id-2',
-      messages: [
-        {
-          id: 'id-0',
-          metadata: {
-            test: 'example',
-          },
-          parts: [
-            {
-              text: 'hi',
-              type: 'text',
-            },
-          ],
+      assertMatches(
+        assert,
+        chat.messages.at(0),
+        objectContaining({
           role: 'user',
-        },
-      ],
-      trigger: 'submit-message',
+        }),
+      );
+
+      assertStrictMatches(assert, await server.calls[0]!.requestBodyJson, {
+        id: 'id-2',
+        messages: [
+          {
+            id: 'id-0',
+            metadata: {
+              test: 'example',
+            },
+            parts: [
+              {
+                text: 'hi',
+                type: 'text',
+              },
+            ],
+            role: 'user',
+          },
+        ],
+        trigger: 'submit-message',
+      });
     });
-  });
-});
+  },
+);
 
 module('generateId function', function (hooks) {
   setupTestServer(hooks, server);
@@ -1186,11 +1272,19 @@ module('reactivity', function (hooks) {
       }
     }
     setComponentTemplate(
-      precompileTemplate('<p data-test-count>{{this.chat.messages.length}}</p>', { strictMode: true }),
+      precompileTemplate(
+        '<p data-test-count>{{this.chat.messages.length}}</p>',
+        { strictMode: true },
+      ),
       ChatAsDerived,
     );
 
-    await render(precompileTemplate('<ChatAsDerived />', { strictMode: true, scope: () => ({ ChatAsDerived }) }));
+    await render(
+      precompileTemplate('<ChatAsDerived />', {
+        strictMode: true,
+        scope: () => ({ ChatAsDerived }),
+      }),
+    );
 
     assert.dom('[data-test-count]').hasText('0');
   });
@@ -1201,7 +1295,7 @@ module('experimental_queue', function (hooks) {
 
   test('should expose queued messages and send them after the response finishes', async function (assert) {
     const controllers: ReadableStreamDefaultController<UIMessageChunk>[] = [];
-    /* eslint-disable @typescript-eslint/require-await -- same transport as upstream */
+
     const transport: ChatTransport<UIMessage> = {
       sendMessages: async () =>
         new ReadableStream<UIMessageChunk>({
@@ -1211,17 +1305,21 @@ module('experimental_queue', function (hooks) {
         }),
       reconnectToStream: async () => null,
     };
-    /* eslint-enable @typescript-eslint/require-await */
+
     const chat = new Chat({ transport, experimental_queue: true });
     const text = (message: UIMessage) =>
-      message.parts.map((part) => (part.type === 'text' ? part.text : '')).join('');
+      message.parts
+        .map((part) => (part.type === 'text' ? part.text : ''))
+        .join('');
 
     const sent = chat.sendMessage({ text: 'first' });
     await waitFor(() => check(controllers.length === 1));
     assert.strictEqual(controllers.length, 1);
     await chat.sendMessage({ text: 'second' });
 
-    assertMatches(assert, chat.experimental_queuedMessages.map(text), ['second']);
+    assertMatches(assert, chat.experimental_queuedMessages.map(text), [
+      'second',
+    ]);
 
     controllers[0]!.enqueue({ type: 'start' });
     controllers[0]!.enqueue({ type: 'finish' });

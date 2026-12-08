@@ -12,7 +12,9 @@ export interface Mock<ARGS extends unknown[] = any[], RET = any> {
 }
 
 /** `vi.fn()` */
-export function fn<ARGS extends unknown[] = any[], RET = any>(impl?: (...args: ARGS) => RET): Mock<ARGS, RET> {
+export function fn<ARGS extends unknown[] = any[], RET = any>(
+  impl?: (...args: ARGS) => RET,
+): Mock<ARGS, RET> {
   let implementation = impl;
   const mock = ((...args: ARGS) => {
     mock.mock.calls.push(args);
@@ -32,7 +34,10 @@ export function fn<ARGS extends unknown[] = any[], RET = any>(impl?: (...args: A
 }
 
 /** `vi.waitFor(() => expect(...))`: retry a check until it stops throwing (or returns true). */
-export async function waitFor(check: () => unknown, timeout = 2000): Promise<void> {
+export async function waitFor(
+  check: () => unknown,
+  timeout = 2000,
+): Promise<void> {
   let lastError: unknown;
   try {
     await waitUntil(
@@ -48,7 +53,9 @@ export async function waitFor(check: () => unknown, timeout = 2000): Promise<voi
       { timeout },
     );
   } catch {
-    throw lastError instanceof Error ? lastError : new Error('waitFor timed out');
+    throw lastError instanceof Error
+      ? lastError
+      : new Error('waitFor timed out');
   }
 }
 
@@ -82,11 +89,15 @@ export function matches(actual: unknown, expected: unknown): boolean {
       return actual instanceof (ctor as new () => unknown);
     }
     if (CONTAINING in expected) {
-      const subset = (expected as Record<symbol, Record<string, unknown>>)[CONTAINING]!;
+      const subset = (expected as Record<symbol, Record<string, unknown>>)[
+        CONTAINING
+      ]!;
       return (
         actual !== null &&
         typeof actual === 'object' &&
-        Object.keys(subset).every((key) => matches((actual as Record<string, unknown>)[key], subset[key]))
+        Object.keys(subset).every((key) =>
+          matches((actual as Record<string, unknown>)[key], subset[key]),
+        )
       );
     }
     if (Array.isArray(expected)) {
@@ -105,10 +116,14 @@ export function matches(actual: unknown, expected: unknown): boolean {
     );
     if (expectedKeys.length !== actualKeys.length) return false;
     return expectedKeys.every((key) =>
-      matches((actual as Record<string, unknown>)[key], (expected as Record<string, unknown>)[key]),
+      matches(
+        (actual as Record<string, unknown>)[key],
+        (expected as Record<string, unknown>)[key],
+      ),
     );
   }
-  if (typeof expected === 'number' && Number.isNaN(expected)) return Number.isNaN(actual);
+  if (typeof expected === 'number' && Number.isNaN(expected))
+    return Number.isNaN(actual);
   return actual === expected;
 }
 
@@ -118,7 +133,12 @@ export function plain<T>(value: T): T {
 }
 
 /** `expect(actual).toEqual(expected)` with matcher support, as a QUnit assertion. */
-export function assertMatches(assert: Assert, actual: unknown, expected: unknown, message?: string): void {
+export function assertMatches(
+  assert: Assert,
+  actual: unknown,
+  expected: unknown,
+  message?: string,
+): void {
   const ok = matches(actual, expected);
   assert.pushResult({
     result: ok,

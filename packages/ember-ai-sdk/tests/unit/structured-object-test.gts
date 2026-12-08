@@ -7,15 +7,30 @@ import type Owner from '@ember/owner';
 import { z } from 'zod/v4';
 import type { FlexibleSchema } from 'ai';
 import { StructuredObject, useObject } from '#src/index.ts';
-import { createTestServer, setupTestServer, TestResponseController } from '../helpers/test-server.ts';
-import { any, assertMatches, fn, waitFor, check, plain } from '../helpers/expect.ts';
+import {
+  createTestServer,
+  setupTestServer,
+  TestResponseController,
+} from '../helpers/test-server.ts';
+import {
+  any,
+  assertMatches,
+  fn,
+  waitFor,
+  check,
+  plain,
+} from '../helpers/expect.ts';
 
 const server = createTestServer({
   '/api/object': {},
 });
 
 /** `await expect(promise).rejects.toThrow()` */
-async function assertRejects(assert: Assert, promise: Promise<unknown>, message: string) {
+async function assertRejects(
+  assert: Assert,
+  promise: Promise<unknown>,
+  message: string,
+) {
   try {
     await promise;
     assert.ok(false, `${message} should reject`);
@@ -31,26 +46,49 @@ async function assertRejects(assert: Assert, promise: Promise<unknown>, message:
  */
 type AnyObject = StructuredObject<FlexibleSchema, any>;
 interface ObjectSyncSignature {
-  Args: { id?: string; api: string; schema: FlexibleSchema; register: (object: AnyObject) => void };
+  Args: {
+    id?: string;
+    api: string;
+    schema: FlexibleSchema;
+    register: (object: AnyObject) => void;
+  };
 }
 class StructuredObjectSynchronization extends Component<ObjectSyncSignature> {
   object: AnyObject;
   constructor(owner: Owner, args: ObjectSyncSignature['Args']) {
     super(owner, args);
-    this.object = useObject(this, { id: args.id, api: args.api, schema: args.schema });
+    this.object = useObject(this, {
+      id: args.id,
+      api: args.api,
+      schema: args.schema,
+    });
     args.register(this.object);
   }
   // like the Svelte component, it renders nothing
   <template></template>
 }
 
-async function renderSynchronization(props: { id: string; api: string; schema: FlexibleSchema }) {
+async function renderSynchronization(props: {
+  id: string;
+  api: string;
+  schema: FlexibleSchema;
+}) {
   const objects: AnyObject[] = [];
   const register = (object: AnyObject) => objects.push(object);
   await render(
     <template>
-      <StructuredObjectSynchronization @id={{props.id}} @api={{props.api}} @schema={{props.schema}} @register={{register}} />
-      <StructuredObjectSynchronization @id={{props.id}} @api={{props.api}} @schema={{props.schema}} @register={{register}} />
+      <StructuredObjectSynchronization
+        @id={{props.id}}
+        @api={{props.api}}
+        @schema={{props.schema}}
+        @register={{register}}
+      />
+      <StructuredObjectSynchronization
+        @id={{props.id}}
+        @api={{props.api}}
+        @schema={{props.schema}}
+        @register={{register}}
+      />
     </template>,
   );
   const [object1, object2] = objects as [AnyObject, AnyObject];
@@ -80,7 +118,9 @@ module('text stream', function (hooks) {
     });
 
     test('should render the stream', function (assert) {
-      assert.deepEqual(plain(structuredObject.object), { content: 'Hello, world!' });
+      assert.deepEqual(plain(structuredObject.object), {
+        content: 'Hello, world!',
+      });
     });
 
     test('should send the correct input to the API', async function (assert) {
@@ -128,7 +168,10 @@ module('text stream', function (hooks) {
 
       await waitFor(() => {
         check(structuredObject.loading === true, 'loading');
-        check(JSON.stringify(structuredObject.object) === '{"content":"h"}', 'object');
+        check(
+          JSON.stringify(structuredObject.object) === '{"content":"h"}',
+          'object',
+        );
       });
 
       structuredObject.stop();
@@ -137,7 +180,11 @@ module('text stream', function (hooks) {
         check(structuredObject.loading === false);
       });
 
-      await assertRejects(assert, controller.write('ello, world!"}'), 'controller.write');
+      await assertRejects(
+        assert,
+        controller.write('ello, world!"}'),
+        'controller.write',
+      );
       await assertRejects(assert, controller.close(), 'controller.close');
       await submitOperation;
 
@@ -157,7 +204,10 @@ module('text stream', function (hooks) {
 
       await waitFor(() => {
         check(structuredObject.loading === true, 'loading');
-        check(JSON.stringify(structuredObject.object) === '{"content":"h"}', 'object');
+        check(
+          JSON.stringify(structuredObject.object) === '{"content":"h"}',
+          'object',
+        );
       });
 
       structuredObject.clear();
@@ -166,7 +216,11 @@ module('text stream', function (hooks) {
         check(structuredObject.loading === false);
       });
 
-      await assertRejects(assert, controller.write('ello, world!"}'), 'controller.write');
+      await assertRejects(
+        assert,
+        controller.write('ello, world!"}'),
+        'controller.write',
+      );
       await assertRejects(assert, controller.close(), 'controller.close');
       await submitOperation;
 
@@ -201,7 +255,10 @@ module('text stream', function (hooks) {
 
       await structuredObject.submit('test-input');
       assert.true(structuredObject.error instanceof Error);
-      assert.strictEqual(structuredObject.error?.message, 'Failed to fetch the response.');
+      assert.strictEqual(
+        structuredObject.error?.message,
+        'Failed to fetch the response.',
+      );
       assert.false(structuredObject.loading);
     });
   });
@@ -388,8 +445,14 @@ module('synchronization', function (hooks) {
 
     void controller.write('{ "content": "Hello"');
     await waitFor(() => {
-      check(JSON.stringify(object1.object) === '{"content":"Hello"}', 'object1.object');
-      check(JSON.stringify(object2.object) === JSON.stringify(object1.object), 'object2.object');
+      check(
+        JSON.stringify(object1.object) === '{"content":"Hello"}',
+        'object1.object',
+      );
+      check(
+        JSON.stringify(object2.object) === JSON.stringify(object1.object),
+        'object2.object',
+      );
     });
 
     void controller.error(new Error('Failed to be cool enough'));

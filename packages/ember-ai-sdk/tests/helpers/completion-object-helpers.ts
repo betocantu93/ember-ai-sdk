@@ -35,7 +35,11 @@ export function watchSync<T extends object, K extends keyof T>(
   callback: (value: T[K]) => void,
 ): void {
   let descriptor: PropertyDescriptor | undefined;
-  for (let proto: object | null = target; proto !== null; proto = Object.getPrototypeOf(proto) as object | null) {
+  for (
+    let proto: object | null = target;
+    proto !== null;
+    proto = Object.getPrototypeOf(proto) as object | null
+  ) {
     descriptor = Object.getOwnPropertyDescriptor(proto, key);
     if (descriptor !== undefined) break;
   }
@@ -69,7 +73,12 @@ export function stringify(value: unknown): string | undefined {
 // type-level assertions (vitest's `expectTypeOf`; `expect-type` is not installed)
 
 /** `true` when `X` and `Y` are identical types. */
-export type Equal<X, Y> = (<T>() => T extends X ? 1 : 2) extends <T>() => T extends Y ? 1 : 2 ? true : false;
+export type Equal<X, Y> =
+  (<T>() => T extends X ? 1 : 2) extends <T>() => T extends Y ? 1 : 2
+    ? true
+    : false;
 
 /** Compile-time assertion: `assertType<Equal<A, B>>()`. No runtime effect. */
-export function assertType<T extends true>(..._: T extends true ? [] : [never]): void {}
+export function assertType<T extends true>(
+  ..._: T extends true ? [] : [never]
+): void {}

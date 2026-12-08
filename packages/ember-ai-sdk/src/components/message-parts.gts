@@ -17,15 +17,27 @@ export interface PartArgs<UI_MESSAGE extends UIMessage, PART> {
   chat?: AbstractChat<UI_MESSAGE>;
 }
 
-export type PartComponent<UI_MESSAGE extends UIMessage, PART = PartOf<UI_MESSAGE>> = ComponentLike<{
+export type PartComponent<
+  UI_MESSAGE extends UIMessage,
+  PART = PartOf<UI_MESSAGE>,
+> = ComponentLike<{
   Args: PartArgs<UI_MESSAGE, PART>;
 }>;
 
-type ToolPartOf<UI_MESSAGE extends UIMessage> = Extract<PartOf<UI_MESSAGE>, { type: `tool-${string}` }>;
-type DataPartOf<UI_MESSAGE extends UIMessage> = Extract<PartOf<UI_MESSAGE>, { type: `data-${string}` }>;
+type ToolPartOf<UI_MESSAGE extends UIMessage> = Extract<
+  PartOf<UI_MESSAGE>,
+  { type: `tool-${string}` }
+>;
+type DataPartOf<UI_MESSAGE extends UIMessage> = Extract<
+  PartOf<UI_MESSAGE>,
+  { type: `data-${string}` }
+>;
 
 /** The part a `PartComponents` key renders: a part type, or the `tool` / `data` / `default` fallbacks. */
-export type PartForKey<UI_MESSAGE extends UIMessage, KEY extends string> = KEY extends 'tool'
+export type PartForKey<
+  UI_MESSAGE extends UIMessage,
+  KEY extends string,
+> = KEY extends 'tool'
   ? ToolPartOf<UI_MESSAGE>
   : KEY extends 'data'
     ? DataPartOf<UI_MESSAGE>
@@ -44,7 +56,8 @@ export type PartForKey<UI_MESSAGE extends UIMessage, KEY extends string> = KEY e
  */
 export interface PartSignature<
   UI_MESSAGE extends UIMessage = UIMessage,
-  KEY extends PartOf<UI_MESSAGE>['type'] | 'tool' | 'data' | 'default' = 'default',
+  KEY extends PartOf<UI_MESSAGE>['type'] | 'tool' | 'data' | 'default' =
+    'default',
 > {
   Args: PartArgs<UI_MESSAGE, PartForKey<UI_MESSAGE, KEY>>;
 }
@@ -83,14 +96,15 @@ export interface MessagePartsSignature<UI_MESSAGE extends UIMessage> {
   };
 }
 
-
 function categoryOf(type: string): 'tool' | 'data' | undefined {
   if (type.startsWith('tool-')) return 'tool';
   if (type.startsWith('data-')) return 'data';
   return undefined;
 }
 
-const isText = (part: { type: string }): part is { type: 'text'; text: string } => part.type === 'text';
+const isText = (part: {
+  type: string;
+}): part is { type: 'text'; text: string } => part.type === 'text';
 
 /**
  * Renders `@message.parts` with the component registered for each part type (generative UI).
@@ -102,18 +116,21 @@ const isText = (part: { type: string }): part is { type: 'text'; text: string } 
  * Parts are iterated by identity: a streamed token re-renders only the field it changes, and a
  * new part mounts one component.
  */
-export default class MessageParts<UI_MESSAGE extends UIMessage = UIMessage> extends Component<
-  MessagePartsSignature<UI_MESSAGE>
-> {
-  componentFor = (part: PartOf<UI_MESSAGE>): PartComponent<UI_MESSAGE> | undefined => {
+export default class MessageParts<
+  UI_MESSAGE extends UIMessage = UIMessage,
+> extends Component<MessagePartsSignature<UI_MESSAGE>> {
+  componentFor = (
+    part: PartOf<UI_MESSAGE>,
+  ): PartComponent<UI_MESSAGE> | undefined => {
     const components = this.args.components as
-      | Record<string, PartComponent<UI_MESSAGE> | undefined>
-      | undefined;
+      Record<string, PartComponent<UI_MESSAGE> | undefined> | undefined;
     if (components === undefined) return undefined;
     const type = part.type;
     const category = categoryOf(type);
     return (
-      components[type] ?? (category !== undefined ? components[category] : undefined) ?? components['default']
+      components[type] ??
+      (category !== undefined ? components[category] : undefined) ??
+      components['default']
     );
   };
 
@@ -123,7 +140,12 @@ export default class MessageParts<UI_MESSAGE extends UIMessage = UIMessage> exte
     {{#each @message.parts as |part index|}}
       {{#let (this.componentFor part) as |PartComponent|}}
         {{#if PartComponent}}
-          <PartComponent @part={{part}} @message={{@message}} @index={{index}} @chat={{@chat}} />
+          <PartComponent
+            @part={{part}}
+            @message={{@message}}
+            @index={{index}}
+            @chat={{@chat}}
+          />
         {{else if (has-block)}}
           {{yield part index}}
         {{else if (this.isText part)}}

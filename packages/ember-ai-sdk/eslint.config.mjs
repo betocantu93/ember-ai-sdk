@@ -83,6 +83,29 @@ export default defineConfig([
       ember.configs.gts,
     ],
   },
+  /**
+   * Ported upstream tests keep upstream's shapes: async callbacks without await, `any` in mocks,
+   * and the markup of the Vue/Svelte test components they translate.
+   */
+  {
+    files: ['tests/**/*.{ts,gts}'],
+    rules: {
+      '@typescript-eslint/require-await': 'off',
+      // type tests declare helpers only for their types
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { varsIgnorePattern: '^_|^create', argsIgnorePattern: '^_' },
+      ],
+      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/unbound-method': 'off',
+      '@typescript-eslint/no-base-to-string': 'off',
+      'ember/no-empty-glimmer-component-classes': 'off',
+      'ember/template-require-input-label': 'off',
+      'ember/template-no-duplicate-id': 'off',
+      'ember/template-no-duplicate-landmark-elements': 'off',
+    },
+  },
   {
     files: ['src/**/*'],
     plugins: {

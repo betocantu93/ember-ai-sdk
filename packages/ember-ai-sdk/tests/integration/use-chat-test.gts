@@ -12,6 +12,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { click, clearRender, render, settled } from '@ember/test-helpers';
 import { destroy } from '@ember/destroyable';
+import type Owner from '@ember/owner';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
@@ -64,6 +65,21 @@ function createIdleTransport(close: () => void): ChatTransport<UIMessage> {
   };
 }
 
+/**
+ * `controller.close()` for a stream whose chat was disposed. Ember disposes the whole `Chat`
+ * (`chat.dispose()`, which stops the request and cancels the stream) where Vue only disposes the
+ * chat state, so the stream may already be errored here.
+ */
+function closeDisposed(
+  controller: ReadableStreamDefaultController<UIMessageChunk>,
+) {
+  try {
+    controller.close();
+  } catch {
+    // already cancelled by chat.stop()
+  }
+}
+
 /** `nextTick()` */
 const nextTick = () => Promise.resolve();
 
@@ -73,7 +89,9 @@ class MessageText extends Component<{ Args: { message: UIMessage } }> {
   </template>
 }
 
-class PartText extends Component<{ Args: { part: UIMessage['parts'][number]; testId: string } }> {
+class PartText extends Component<{
+  Args: { part: UIMessage['parts'][number]; testId: string };
+}> {
   get text() {
     return this.args.part.type === 'text' ? this.args.part.text : '';
   }
@@ -158,7 +176,11 @@ module('useChat', function (hooks) {
             <div data-testid="error">{{errorText this.chat.error}}</div>
           {{/if}}
           <div data-testid="messages">{{stringify this.chat.messages}}</div>
-          <button type="button" data-testid="do-send" {{on "click" this.send}}></button>
+          <button
+            type="button"
+            data-testid="do-send"
+            {{on "click" this.send}}
+          ></button>
         </div>
       </template>
     }
@@ -190,7 +212,10 @@ module('useChat', function (hooks) {
         },
       ];
       await waitFor(() => {
-        check(JSON.stringify(JSON.parse(textOf('messages') ?? '')) === JSON.stringify(expected));
+        check(
+          JSON.stringify(JSON.parse(textOf('messages') ?? '')) ===
+            JSON.stringify(expected),
+        );
       });
       assert.deepEqual(JSON.parse(textOf('messages') ?? ''), expected);
       assert.strictEqual(textOf('status'), 'ready');
@@ -239,7 +264,11 @@ module('useChat', function (hooks) {
         <div>
           <div data-testid="id">{{this.chat.id}}</div>
           <div data-testid="message-count">{{this.chat.messages.length}}</div>
-          <button type="button" data-testid="swap" {{on "click" this.swap}}></button>
+          <button
+            type="button"
+            data-testid="swap"
+            {{on "click" this.swap}}
+          ></button>
         </div>
       </template>
     }
@@ -271,8 +300,16 @@ module('useChat', function (hooks) {
           {{#if this.chat.error}}
             <div data-testid="error">{{errorText this.chat.error}}</div>
           {{/if}}
-          <button type="button" data-testid="do-send" {{on "click" this.send}}></button>
-          <button type="button" data-testid="do-clear" {{on "click" this.clear}}></button>
+          <button
+            type="button"
+            data-testid="do-send"
+            {{on "click" this.send}}
+          ></button>
+          <button
+            type="button"
+            data-testid="do-clear"
+            {{on "click" this.clear}}
+          ></button>
         </div>
       </template>
     }
@@ -343,7 +380,10 @@ module('useChat', function (hooks) {
         transient: true,
       });
 
-      await waitForCondition(() => onData.mock.calls.length === 1 && onToolCall.mock.calls.length === 1);
+      await waitForCondition(
+        () =>
+          onData.mock.calls.length === 1 && onToolCall.mock.calls.length === 1,
+      );
 
       // The stream and callbacks have progressed, but the assistant snapshot
       // is still waiting for the throttle interval.
@@ -415,7 +455,7 @@ module('useChat', function (hooks) {
             transport,
           });
 
-          constructor(owner: unknown, args: object) {
+          constructor(owner: Owner, args: object) {
             super(owner, args);
             chat = this.chat;
           }
@@ -436,10 +476,17 @@ module('useChat', function (hooks) {
 
         controller.enqueue({ type: 'text-start', id: '0' });
         controller.enqueue({ type: 'text-delta', id: '0', delta: 'Hel' });
-        await waitForCondition(() => textOf('message-id-1') === 'Hel' && textOf('part-id-1') === 'Hel');
+        await waitForCondition(
+          () =>
+            textOf('message-id-1') === 'Hel' && textOf('part-id-1') === 'Hel',
+        );
 
         controller.enqueue({ type: 'text-delta', id: '0', delta: 'lo' });
-        await waitForCondition(() => textOf('message-id-1') === 'Hello' && textOf('part-id-1') === 'Hello');
+        await waitForCondition(
+          () =>
+            textOf('message-id-1') === 'Hello' &&
+            textOf('part-id-1') === 'Hello',
+        );
         assert.dom(testId('message-id-1')).hasText('Hello');
         assert.dom(testId('part-id-1')).hasText('Hello');
 
@@ -459,7 +506,9 @@ module('useChat', function (hooks) {
         renderCounts.set(message.id, (renderCounts.get(message.id) ?? 0) + 1);
       };
 
-      class RenderCountingMessage extends Component<{ Args: { message: UIMessage } }> {
+      class RenderCountingMessage extends Component<{
+        Args: { message: UIMessage };
+      }> {
         <template>
           {{countRender @message}}
           <MessageWithPartChild @message={{@message}} />
@@ -485,7 +534,7 @@ module('useChat', function (hooks) {
           transport,
         });
 
-        constructor(owner: unknown, args: object) {
+        constructor(owner: Owner, args: object) {
           super(owner, args);
           chat = this.chat;
         }
@@ -515,14 +564,19 @@ module('useChat', function (hooks) {
       controller.enqueue({ type: 'text-delta', id: '0', delta: 'Hel' });
       await waitForCondition(() => chat.status === 'streaming');
       await clock.advanceTimersByTimeAsync(50);
-      await waitForCondition(() => textOf('message-id-1') === 'Hel' && textOf('part-id-1') === 'Hel');
+      await waitForCondition(
+        () => textOf('message-id-1') === 'Hel' && textOf('part-id-1') === 'Hel',
+      );
 
       assert.strictEqual(renderCounts.get('history-1'), 1);
       assert.strictEqual(renderCounts.get('history-2'), 1);
 
       controller.enqueue({ type: 'text-delta', id: '0', delta: 'lo' });
       await clock.advanceTimersByTimeAsync(50);
-      await waitForCondition(() => textOf('message-id-1') === 'Hello' && textOf('part-id-1') === 'Hello');
+      await waitForCondition(
+        () =>
+          textOf('message-id-1') === 'Hello' && textOf('part-id-1') === 'Hello',
+      );
 
       assert.strictEqual(renderCounts.get('history-1'), 1);
       assert.strictEqual(renderCounts.get('history-2'), 1);
@@ -590,9 +644,10 @@ module('useChat', function (hooks) {
 
     test('cancels pending publications when the reactive chat is replaced', async function (assert) {
       const { controller, transport } = createControlledTransport();
-      const id = new (class {
+      class Ref {
         @tracked value = 'first-chat';
-      })();
+      }
+      const id = new Ref();
       const scope = {};
       const reactive = useReactiveChat(scope, () => ({
         generateId: mockId(),
@@ -615,7 +670,7 @@ module('useChat', function (hooks) {
       await clock.advanceTimersByTimeAsync(50);
       assert.deepEqual(plain(reactive.chat.messages), []);
 
-      controller.close();
+      closeDisposed(controller);
       await request;
       assert.strictEqual(reactive.chat.status, 'ready');
       destroy(scope);
@@ -640,7 +695,7 @@ module('useChat', function (hooks) {
       await clock.advanceTimersByTimeAsync(50);
       assert.strictEqual(chat.messages.length, 1);
 
-      controller.close();
+      closeDisposed(controller);
       await request;
       assert.strictEqual(chat.messages.length, 1);
     });
@@ -663,7 +718,9 @@ module('experimental_queue', function () {
     const helpers = useChat(scope, { transport, experimental_queue: true });
     const chat = helpers;
     const text = (message: UIMessage) =>
-      message.parts.map((part) => (part.type === 'text' ? part.text : '')).join('');
+      message.parts
+        .map((part) => (part.type === 'text' ? part.text : ''))
+        .join('');
 
     const sent = chat.sendMessage({ text: 'first' });
     await waitFor(() => check(controllers.length === 1));
