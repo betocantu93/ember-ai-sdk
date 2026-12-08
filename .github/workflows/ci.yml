@@ -115,7 +115,8 @@ jobs:
   docs:
     name: Docs build + smoke
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # the docs build takes ~6 min on a runner; the smoke test exercises 43 demos
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
